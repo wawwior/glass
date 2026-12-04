@@ -1,0 +1,72 @@
+[
+  {
+    "file": "src/main.c",
+    "arguments": [
+      "/nix/store/ifybrwbk9v444cbc1nw2w40l7dfkxpjd-gcc-wrapper-16.2.0/bin/gcc",
+      "-std=c17",
+      "-g",
+      "-O2",
+      "-o",
+      "glass",
+      "src/main.c"
+    ],
+    "directory": "/home/lyre/projects/c/glass",
+    "output": "glass"
+  },
+  {
+    "file": "src/app.c",
+    "arguments": [
+      "/nix/store/ifybrwbk9v444cbc1nw2w40l7dfkxpjd-gcc-wrapper-16.2.0/bin/gcc",
+      "-std=c17",
+      "-g",
+      "-O2",
+      "-o",
+      "glass",
+      "src/app.c"
+    ],
+    "directory": "/home/lyre/projects/c/glass",
+    "output": "glass"
+  },
+  {
+    "file": "src/vk_instance.c",
+    "arguments": [
+      "/nix/store/ifybrwbk9v444cbc1nw2w40l7dfkxpjd-gcc-wrapper-16.2.0/bin/gcc",
+      "-std=c17",
+      "-g",
+      "-O2",
+      "-o",
+      "glass",
+      "src/vk_instance.c"
+    ],
+    "directory": "/home/lyre/projects/c/glass",
+    "output": "glass"
+  },
+  {
+    "file": "src/vk_support.c",
+    "arguments": [
+      "/nix/store/ifybrwbk9v444cbc1nw2w40l7dfkxpjd-gcc-wrapper-16.2.0/bin/gcc",
+      "-std=c17",
+      "-g",
+      "-O2",
+      "-o",
+      "glass",
+      "src/vk_support.c"
+    ],
+    "directory": "/home/lyre/projects/c/glass",
+    "output": "glass"
+  },
+  {
+    "file": "src/vk_device.c",
+    "arguments": [
+      "/nix/store/ifybrwbk9v444cbc1nw2w40l7dfkxpjd-gcc-wrapper-16.2.0/bin/gcc",
+      "-std=c17",
+      "-g",
+      "-O2",
+      "-o",
+      "glass",
+      "src/vk_device.c"
+    ],
+    "directory": "/home/lyre/projects/c/glass",
+    "output": "glass"
+  }
+]

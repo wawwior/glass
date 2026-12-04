@@ -1,0 +1,35 @@
+#include "app.h"
+
+bool app_run(App* app) {
+  if (!app_init(app)) {
+    app_cleanup(app);
+    return false;
+  };
+  app_loop(app);
+  app_cleanup(app);
+  return true;
+}
+
+bool app_init(App* app) {
+
+  if (!window_create(&app->window_context)) return false;
+  
+  if (!instance_create(&app->instance_context)) return false;
+  if (!device_create(&app->device_context, &app->instance_context)) return false;
+
+  return true;
+}
+
+void app_loop(App* app) {
+  while (!glfwWindowShouldClose(app->window_context.window)) {
+    glfwPollEvents();
+  }
+}
+
+void app_cleanup(App* app) {
+
+  device_destroy(&app->device_context);
+  instance_destroy(&app->instance_context);
+
+  window_destroy(&app->window_context);
+};

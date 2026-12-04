@@ -1,0 +1,73 @@
+#include <stdio.h>
+#include <string.h>
+#include <vulkan/vulkan_core.h>
+
+#include "vk_support.h"
+
+typedef char vk_name[VK_MAX_EXTENSION_NAME_SIZE];
+
+static bool all_present(cstr kind, cstr const *required, u32 required_count, const vk_name *available, u32 available_count) {
+
+  if (required_count > available_count) {
+    return false;
+  }
+  
+  bool ok = true;
+
+  for (u32 i = 0; i < required_count; i++) {
+    bool found = false;
+    for (u32 j = 0; j < available_count; j++) {
+      if (strcmp(required[i], available[j])) continue;
+      found = true;
+      break;
+    }
+    if (!found) {
+      fprintf(stderr, "Missing %s: %s\n", kind, required[i]);
+      ok = false;
+    }
+  }
+
+  return ok;
+}
+
+bool vk_has_instance_layers(const cstr *names, u32 count) {
+
+  u32 layer_count = 0;
+  vkEnumerateInstanceLayerProperties(&layer_count, NULL);
+  VkLayerProperties layer_properties[layer_count];
+  vkEnumerateInstanceLayerProperties(&layer_count, layer_properties);
+
+  vk_name available[layer_count];
+  for (u32 i = 0; i < layer_count; i++) memcpy(available[i], layer_properties[i].layerName, sizeof(vk_name));
+
+  return all_present("instance layer", names, count, available, layer_count);
+
+}
+
+bool vk_has_instance_extensions(const cstr *names, u32 count) {
+
+  u32 extension_count = 0;
+  vkEnumerateInstanceExtensionProperties(NULL, &extension_count, NULL);
+  VkExtensionProperties extension_properties[extension_count];
+  vkEnumerateInstanceExtensionProperties(NULL, &extension_count, extension_properties);
+
+  vk_name available[extension_count];
+  for (u32 i = 0; i < extension_count; i++) memcpy(available[i], extension_properties[i].extensionName, sizeof(vk_name));
+
+  return all_present("instance extension", names, count, available, extension_count);
+
+}
+
+bool vk_has_device_extensions(VkPhysicalDevice device, const cstr *names, u32 count) {
+
+  u32 extension_count = 0;
+  vkEnumerateDeviceExtensionProperties(device, NULL, &extension_count, NULL);
+  VkExtensionProperties extension_properties[extension_count];
+  vkEnumerateDeviceExtensionProperties(device, NULL, &extension_count, extension_properties);
+
+  vk_name available[extension_count];
+  for (u32 i = 0; i < extension_count; i++) memcpy(available[i], extension_properties[i].extensionName, sizeof(vk_name));
+
+  return all_present("device extension", names, count, available, extension_count);
+
+}
