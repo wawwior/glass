@@ -3,11 +3,16 @@
 #include <vulkan/vulkan_core.h>
 
 #include "vk_device.h"
+#include "types.h"
 #include "util/log.h"
 #include "vk_instance.h"
+#include "vk_support.h"
 #include "vk_surface.h"
 
-static bool is_device_suitable(DeviceContext*);
+const usize DEVICE_EXTENSION_COUNT = 1;
+cstr DEVICE_EXTENSIONS[] = { VK_KHR_SWAPCHAIN_EXTENSION_NAME };
+
+static bool is_device_suitable(DeviceContext*, SurfaceContext*);
 static void find_queue_families(DeviceContext*, SurfaceContext*);
 static VkDeviceQueueCreateInfo build_device_queue_create_info(u32 family_index, f32* priority);
 
@@ -29,7 +34,7 @@ bool device_create(DeviceContext* device_context, InstanceContext* instance_cont
   for (u32 i = 0; i < device_count; i++) {
     device_context->physical_device = devices[i];
     find_queue_families(device_context, surface_context);
-    if (!is_device_suitable(device_context)) {
+    if (!is_device_suitable(device_context, surface_context)) {
       device_context->physical_device = VK_NULL_HANDLE;
       continue;
     } 
@@ -55,9 +60,10 @@ bool device_create(DeviceContext* device_context, InstanceContext* instance_cont
     .pQueueCreateInfos = device_queue_create_infos,
     .queueCreateInfoCount = 2,
     .pEnabledFeatures = &physical_device_features,
-    .enabledExtensionCount = 0,
     .enabledLayerCount = instance_context->layer_count,
     .ppEnabledLayerNames = instance_context->layers,
+    .enabledExtensionCount = DEVICE_EXTENSION_COUNT,
+    .ppEnabledExtensionNames = DEVICE_EXTENSIONS,
   };
 
   VK_CHECK(vkCreateDevice(device_context->physical_device, &device_create_info, NULL, &device_context->logical_device));
@@ -83,15 +89,23 @@ static VkDeviceQueueCreateInfo build_device_queue_create_info(u32 family_index, 
   };
 }
 
-static bool is_device_suitable(DeviceContext* context) {
+static bool is_device_suitable(DeviceContext* device_context, SurfaceContext* surface_context) {
 
   VkPhysicalDeviceProperties device_properties;
-  vkGetPhysicalDeviceProperties(context->physical_device, &device_properties);
+  vkGetPhysicalDeviceProperties(device_context->physical_device, &device_properties);
+
+  u32 surface_format_count;
+  vkGetPhysicalDeviceSurfaceFormatsKHR(device_context->physical_device, surface_context->surface, &surface_format_count, NULL);
+
+  u32 present_mode_count;
+  vkGetPhysicalDeviceSurfacePresentModesKHR(device_context->physical_device, surface_context->surface, &present_mode_count, NULL);
 
   return device_properties.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU
-         && context->queue_family_indices.has_graphics_family
-         && context->queue_family_indices.has_present_family;
-        
+         && device_context->queue_family_indices.has_graphics_family
+         && device_context->queue_family_indices.has_present_family
+         && vk_has_device_extensions(device_context->physical_device, DEVICE_EXTENSIONS, DEVICE_EXTENSION_COUNT)
+         && surface_format_count != 0
+         && present_mode_count != 0;
 }
 
 static void find_queue_families(DeviceContext* device_context, SurfaceContext* surface_context) {

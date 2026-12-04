@@ -2,6 +2,7 @@
 #include "window.h"
 
 #include "types.h"
+#include <GLFW/glfw3.h>
 
 const char* WIN_TITLE = "Vulkan";
 const u32 WIN_WIDTH = 800;
@@ -15,6 +16,8 @@ bool window_create(WindowContext* context) {
   glfwWindowHint(GLFW_RESIZABLE, GLFW_FALSE);
 
   context->window = glfwCreateWindow(WIN_WIDTH, WIN_HEIGHT, WIN_TITLE, NULL, NULL);
+
+  glfwGetFramebufferSize(context->window, &context->framebuffer_width, &context->framebuffer_height);
 
   return true;
 }

@@ -1,4 +1,5 @@
 #include "app.h"
+#include "vk_swapchain.h"
 
 bool app_run(App* app) {
   if (!app_init(app)) {
@@ -16,6 +17,7 @@ bool app_init(App* app) {
   if (!instance_create(&app->instance_context)) return false;
   if (!surface_create(&app->surface_context, &app->window_context, &app->instance_context)) return false;
   if (!device_create(&app->device_context, &app->instance_context, &app->surface_context)) return false;
+  if (!swapchain_create(&app->swapchain_context, &app->device_context, &app->surface_context, &app->window_context)) return false;
 
   return true;
 }
@@ -27,6 +29,7 @@ void app_loop(App* app) {
 }
 
 void app_cleanup(App* app) {
+  swapchain_destroy(&app->swapchain_context, &app->device_context);
   device_destroy(&app->device_context);
   surface_destroy(&app->surface_context, &app->instance_context);
   instance_destroy(&app->instance_context);

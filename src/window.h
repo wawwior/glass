@@ -3,9 +3,12 @@
 
 #include <GLFW/glfw3.h>
 #include <stdbool.h>
+#include "types.h"
 
 typedef struct WindowContext {
   GLFWwindow* window;
+  i32 framebuffer_width;
+  i32 framebuffer_height;
 } WindowContext;
 
 bool window_create(WindowContext*);

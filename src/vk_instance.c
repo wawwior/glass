@@ -11,7 +11,7 @@
 const usize MAX_EXTENSIONS = 16;
 
 const usize VALIDATION_LAYER_COUNT = 1;
-const char* VALIDATION_LAYERS[] = { "VK_LAYER_KHRONOS_validation" };
+cstr VALIDATION_LAYERS[] = { "VK_LAYER_KHRONOS_validation" };
 
 
 bool debug_messenger_create(InstanceContext*);
