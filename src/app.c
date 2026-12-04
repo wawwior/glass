@@ -13,9 +13,9 @@ bool app_run(App* app) {
 bool app_init(App* app) {
 
   if (!window_create(&app->window_context)) return false;
-  
   if (!instance_create(&app->instance_context)) return false;
-  if (!device_create(&app->device_context, &app->instance_context)) return false;
+  if (!surface_create(&app->surface_context, &app->window_context, &app->instance_context)) return false;
+  if (!device_create(&app->device_context, &app->instance_context, &app->surface_context)) return false;
 
   return true;
 }
@@ -27,9 +27,8 @@ void app_loop(App* app) {
 }
 
 void app_cleanup(App* app) {
-
   device_destroy(&app->device_context);
+  surface_destroy(&app->surface_context, &app->instance_context);
   instance_destroy(&app->instance_context);
-
   window_destroy(&app->window_context);
 };

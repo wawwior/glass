@@ -6,6 +6,7 @@
 
 #include "types.h"
 #include "vk_instance.h"
+#include "vk_surface.h"
 
 typedef struct QueueFamilyIndices {
   u32 graphics_family;
@@ -19,9 +20,10 @@ typedef struct DeviceContext {
   VkDevice logical_device;
   QueueFamilyIndices queue_family_indices;
   VkQueue graphics_queue;
+  VkQueue present_queue;
 } DeviceContext;
 
-bool device_create(DeviceContext* device_context, InstanceContext* instance_context);
+bool device_create(DeviceContext* device_context, InstanceContext* instance_context, SurfaceContext* surface_context);
 void device_destroy(DeviceContext* device_context);
 
 #endif
