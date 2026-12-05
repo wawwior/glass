@@ -1,5 +1,5 @@
 CC = gcc
-CFLAGS = -std=c17 -g -O2
+CFLAGS = -std=c17 -g -O2 -Wall -Wextra -pedantic -fsanitize=address
 LDFLAGS = -lglfw -lvulkan -ldl -lpthread
 
 SRC = src/main.c \

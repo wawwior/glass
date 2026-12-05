@@ -34,4 +34,4 @@ void app_cleanup(App* app) {
   surface_destroy(&app->surface_context, &app->instance_context);
   instance_destroy(&app->instance_context);
   window_destroy(&app->window_context);
-};
+}

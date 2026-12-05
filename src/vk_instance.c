@@ -26,8 +26,6 @@ static VKAPI_ATTR VkBool32 VKAPI_CALL debug_callback(
 
 bool instance_create(InstanceContext* context) {
 
-  puts("--- Vulkan Instance Creation ---");
-
   cstr extensions[MAX_EXTENSIONS];
   u32 extension_count = 0;
 
@@ -60,10 +58,8 @@ bool instance_create(InstanceContext* context) {
     fprintf(stderr, "Too many instance extensions\n");
     return false;
   }
-  for (u32 i = 0; i < glfw_count; i++) {
-    extensions[extension_count++] = glfw_extensions[i];
-  }
-
+  for (u32 i = 0; i < glfw_count; i++) extensions[extension_count++] = glfw_extensions[i];
+  
   if (!vk_has_instance_extensions(extensions, extension_count)) {
     return false;
   }

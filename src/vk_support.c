@@ -6,7 +6,7 @@
 
 typedef char vk_name[VK_MAX_EXTENSION_NAME_SIZE];
 
-static bool all_present(cstr kind, cstr const *required, u32 required_count, const vk_name *available, u32 available_count) {
+static bool all_present(cstr kind, cstr const *required, u32 required_count, vk_name *available, u32 available_count) {
 
   if (required_count > available_count) {
     return false;

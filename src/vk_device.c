@@ -53,7 +53,7 @@ bool device_create(DeviceContext* device_context, InstanceContext* instance_cont
     build_device_queue_create_info(device_context->queue_family_indices.present_family, &queue_priority),
   };
 
-  VkPhysicalDeviceFeatures physical_device_features = {};
+  VkPhysicalDeviceFeatures physical_device_features = {0};
 
   VkDeviceCreateInfo device_create_info = {
     .sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO,
