@@ -20,10 +20,12 @@
 
             nativeBuildInputs = with pkgs; [
               gcc
+              shaderc
               gnumake
 
               clang-tools
               bear
+              glsl_analyzer
             ];
 
             buildInputs = with pkgs; [
@@ -32,6 +34,7 @@
 
               vulkan-headers
               vulkan-loader
+              vulkan-validation-layers
 
               # libx11
               # libxcursor

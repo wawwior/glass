@@ -1,6 +1,10 @@
 CC = gcc
 CFLAGS = -std=c17 -g -O2 -Wall -Wextra -pedantic -fsanitize=address
 LDFLAGS = -lglfw -lvulkan -ldl -lpthread
+GLSLC = glslc
+
+BUILD = build
+TARGET = $(BUILD)/glass
 
 SRC = src/main.c \
 		src/app.c \
@@ -12,15 +16,30 @@ SRC = src/main.c \
 		src/vk_swapchain.c \
 		src/vk_pipeline.c
 
-TARGET = glass
+OBJ = $(patsubst src/%.c,$(BUILD)/obj/%.o,$(SRC))
+DEP = $(OBJ:.o=.d)
 
-$(TARGET): $(SRC)
-	$(CC) $(CFLAGS) -o $@ $(SRC) $(LDFLAGS)
+SHADER_SRC = $(wildcard shaders/*.vert shaders/*.frag)
+SHADER_SPV = $(patsubst shaders/%,$(BUILD)/shaders/%.spv,$(SHADER_SRC))
 
-.PHONY: test clean
+all: $(TARGET) shaders
+shaders: $(SHADER_SPV)
 
-test: $(TARGET)
-	./$(TARGET)
+$(TARGET): $(OBJ) $(SHADER_SPV) | $(BUILD)
+	$(CC) $(CFLAGS) -o $@ $(OBJ) $(LDFLAGS)
+
+$(BUILD)/obj/%.o: src/%.c $(MAKEFILE_LIST) | $(BUILD)/obj
+	$(CC) $(CFLAGS) -MMD -MP -c $< -o $@
+
+$(BUILD)/shaders/%.spv: shaders/% | $(BUILD)/shaders
+	$(GLSLC) $< -o $@
+
+$(BUILD) $(BUILD)/obj $(BUILD)/shaders:
+	mkdir -p $@
+
+-include $(DEP)
+
+.PHONY: clean
 
 clean:
-	rm -f $(TARGET)
+	rm -rf $(BUILD)

@@ -6,12 +6,19 @@
       "-std=c17",
       "-g",
       "-O2",
+      "-Wall",
+      "-Wextra",
+      "-pedantic",
+      "-fsanitize=address",
+      "-MMD",
+      "-MP",
+      "-c",
+      "src/main.c",
       "-o",
-      "glass",
-      "src/main.c"
+      "build/obj/main.o"
     ],
     "directory": "/home/lyre/projects/c/glass",
-    "output": "glass"
+    "output": "build/obj/main.o"
   },
   {
     "file": "src/app.c",
@@ -20,12 +27,40 @@
       "-std=c17",
       "-g",
       "-O2",
+      "-Wall",
+      "-Wextra",
+      "-pedantic",
+      "-fsanitize=address",
+      "-MMD",
+      "-MP",
+      "-c",
+      "src/app.c",
       "-o",
-      "glass",
-      "src/app.c"
+      "build/obj/app.o"
     ],
     "directory": "/home/lyre/projects/c/glass",
-    "output": "glass"
+    "output": "build/obj/app.o"
+  },
+  {
+    "file": "src/window.c",
+    "arguments": [
+      "/nix/store/ifybrwbk9v444cbc1nw2w40l7dfkxpjd-gcc-wrapper-16.2.0/bin/gcc",
+      "-std=c17",
+      "-g",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-pedantic",
+      "-fsanitize=address",
+      "-MMD",
+      "-MP",
+      "-c",
+      "src/window.c",
+      "-o",
+      "build/obj/window.o"
+    ],
+    "directory": "/home/lyre/projects/c/glass",
+    "output": "build/obj/window.o"
   },
   {
     "file": "src/vk_instance.c",
@@ -34,12 +69,40 @@
       "-std=c17",
       "-g",
       "-O2",
+      "-Wall",
+      "-Wextra",
+      "-pedantic",
+      "-fsanitize=address",
+      "-MMD",
+      "-MP",
+      "-c",
+      "src/vk_instance.c",
       "-o",
-      "glass",
-      "src/vk_instance.c"
+      "build/obj/vk_instance.o"
     ],
     "directory": "/home/lyre/projects/c/glass",
-    "output": "glass"
+    "output": "build/obj/vk_instance.o"
+  },
+  {
+    "file": "src/vk_surface.c",
+    "arguments": [
+      "/nix/store/ifybrwbk9v444cbc1nw2w40l7dfkxpjd-gcc-wrapper-16.2.0/bin/gcc",
+      "-std=c17",
+      "-g",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-pedantic",
+      "-fsanitize=address",
+      "-MMD",
+      "-MP",
+      "-c",
+      "src/vk_surface.c",
+      "-o",
+      "build/obj/vk_surface.o"
+    ],
+    "directory": "/home/lyre/projects/c/glass",
+    "output": "build/obj/vk_surface.o"
   },
   {
     "file": "src/vk_support.c",
@@ -48,12 +111,19 @@
       "-std=c17",
       "-g",
       "-O2",
+      "-Wall",
+      "-Wextra",
+      "-pedantic",
+      "-fsanitize=address",
+      "-MMD",
+      "-MP",
+      "-c",
+      "src/vk_support.c",
       "-o",
-      "glass",
-      "src/vk_support.c"
+      "build/obj/vk_support.o"
     ],
     "directory": "/home/lyre/projects/c/glass",
-    "output": "glass"
+    "output": "build/obj/vk_support.o"
   },
   {
     "file": "src/vk_device.c",
@@ -62,11 +132,60 @@
       "-std=c17",
       "-g",
       "-O2",
+      "-Wall",
+      "-Wextra",
+      "-pedantic",
+      "-fsanitize=address",
+      "-MMD",
+      "-MP",
+      "-c",
+      "src/vk_device.c",
       "-o",
-      "glass",
-      "src/vk_device.c"
+      "build/obj/vk_device.o"
     ],
     "directory": "/home/lyre/projects/c/glass",
-    "output": "glass"
+    "output": "build/obj/vk_device.o"
+  },
+  {
+    "file": "src/vk_swapchain.c",
+    "arguments": [
+      "/nix/store/ifybrwbk9v444cbc1nw2w40l7dfkxpjd-gcc-wrapper-16.2.0/bin/gcc",
+      "-std=c17",
+      "-g",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-pedantic",
+      "-fsanitize=address",
+      "-MMD",
+      "-MP",
+      "-c",
+      "src/vk_swapchain.c",
+      "-o",
+      "build/obj/vk_swapchain.o"
+    ],
+    "directory": "/home/lyre/projects/c/glass",
+    "output": "build/obj/vk_swapchain.o"
+  },
+  {
+    "file": "src/vk_pipeline.c",
+    "arguments": [
+      "/nix/store/ifybrwbk9v444cbc1nw2w40l7dfkxpjd-gcc-wrapper-16.2.0/bin/gcc",
+      "-std=c17",
+      "-g",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-pedantic",
+      "-fsanitize=address",
+      "-MMD",
+      "-MP",
+      "-c",
+      "src/vk_pipeline.c",
+      "-o",
+      "build/obj/vk_pipeline.o"
+    ],
+    "directory": "/home/lyre/projects/c/glass",
+    "output": "build/obj/vk_pipeline.o"
   }
 ]
