@@ -10,6 +10,7 @@ typedef struct WindowContext {
   GLFWwindow* window;
   i32 framebuffer_width;
   i32 framebuffer_height;
+  bool framebuffer_resized;
 } WindowContext;
 
 bool window_create(WindowContext*);

@@ -1,6 +1,7 @@
 #include "renderer.h"
 
 #include <stdint.h>
+#include <stdio.h>
 #include <vulkan/vulkan_core.h>
 
 #include "util/log.h"
@@ -8,28 +9,63 @@
 #include "vk_framebuffer.h"
 #include "vk_pipeline.h"
 #include "vk_swapchain.h"
+#include "window.h"
 
-void draw_frame(const CommandContext* command_context, const DeviceContext* device_context, const PipelineContext* pipeline_context, const FramebufferContext* framebuffer_context, const SwapchainContext* swapchain_context) {
+bool renderer_create(RendererContext* renderer_context, const DeviceContext* device_context) {
 
-  vkWaitForFences(device_context->logical_device, 1, &command_context->in_flight_fence, VK_TRUE, UINT64_MAX);
+  renderer_context->current_frame = 0;
+
+  VkSemaphoreCreateInfo semaphore_create_info = {
+    .sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO,
+  };
+
+  VkFenceCreateInfo fence_create_info = {
+    .sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO,
+    .flags = VK_FENCE_CREATE_SIGNALED_BIT,
+  };
+  
+  for (u32 i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) VK_CHECK(vkCreateSemaphore(device_context->logical_device, &semaphore_create_info, NULL, &renderer_context->image_available_semaphores[i]));
+
+  for (u32 i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) VK_CHECK(vkCreateFence(device_context->logical_device, &fence_create_info, NULL, &renderer_context->in_flight_fences[i]));
+
+  return true;
+}
+
+void renderer_destroy(RendererContext* renderer_context, const DeviceContext* device_context) {
+  for (u32 i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
+    if (renderer_context->image_available_semaphores[i] == VK_NULL_HANDLE) continue;
+    vkDestroySemaphore(device_context->logical_device, renderer_context->image_available_semaphores[i], NULL);
+  }
+  for (u32 i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
+    if (renderer_context->in_flight_fences[i] == VK_NULL_HANDLE) continue;
+    vkDestroyFence(device_context->logical_device, renderer_context->in_flight_fences[i], NULL);
+  }
+}
+
+DrawResult renderer_draw_frame(RendererContext* renderer_context, const CommandsContext* command_context, const DeviceContext* device_context, const PipelineContext* pipeline_context, const FramebufferContext* framebuffer_context, const SwapchainContext* swapchain_context, const WindowContext* window_context) {
+
+  vkWaitForFences(device_context->logical_device, 1, &renderer_context->in_flight_fences[renderer_context->current_frame], VK_TRUE, UINT64_MAX);
 
   VkResult result;
   u32 image_index;
 
-  result = vkAcquireNextImageKHR(device_context->logical_device, swapchain_context->swapchain, UINT64_MAX, command_context->image_available_semaphore, VK_NULL_HANDLE, &image_index);
+  result = vkAcquireNextImageKHR(device_context->logical_device, swapchain_context->swapchain, UINT64_MAX, renderer_context->image_available_semaphores[renderer_context->current_frame], VK_NULL_HANDLE, &image_index);
+  
+  if (result == VK_ERROR_OUT_OF_DATE_KHR) return OUTDATED;
+  if (result != VK_SUCCESS && result != VK_SUBOPTIMAL_KHR) {
+    fprintf(stderr, "Failed to acquire swapchain image!\n");
+    abort();
+  }
 
-  if (result == VK_ERROR_OUT_OF_DATE_KHR) { return; }
-  if (result != VK_SUCCESS && result != VK_SUBOPTIMAL_KHR) { return; }
+  vkResetFences(device_context->logical_device, 1, &renderer_context->in_flight_fences[renderer_context->current_frame]);
 
-  vkResetFences(device_context->logical_device, 1, &command_context->in_flight_fence);
-
-  vkResetCommandBuffer(command_context->command_buffer, 0);
+  vkResetCommandBuffer(command_context->command_buffers[renderer_context->current_frame], 0);
 
   VkCommandBufferBeginInfo command_buffer_begin_info = {
     .sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO,
   };
 
-  VK_CHECK(vkBeginCommandBuffer(command_context->command_buffer, &command_buffer_begin_info));
+  VK_CHECK(vkBeginCommandBuffer(command_context->command_buffers[renderer_context->current_frame], &command_buffer_begin_info));
 
   VkClearValue clear_color = {{{ 0.0f, 0.0f, 0.0f, 1.0f }}};
 
@@ -45,9 +81,9 @@ void draw_frame(const CommandContext* command_context, const DeviceContext* devi
     .pClearValues = &clear_color,
   };
 
-  vkCmdBeginRenderPass(command_context->command_buffer, &render_pass_begin_info, VK_SUBPASS_CONTENTS_INLINE);
+  vkCmdBeginRenderPass(command_context->command_buffers[renderer_context->current_frame], &render_pass_begin_info, VK_SUBPASS_CONTENTS_INLINE);
 
-  vkCmdBindPipeline(command_context->command_buffer, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline_context->graphics_pipeline);
+  vkCmdBindPipeline(command_context->command_buffers[renderer_context->current_frame], VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline_context->graphics_pipeline);
 
   VkViewport viewport = {
     .x = 0.0f,
@@ -58,24 +94,24 @@ void draw_frame(const CommandContext* command_context, const DeviceContext* devi
     .maxDepth = 1.0f,
   };
 
-  vkCmdSetViewport(command_context->command_buffer, 0, 1, &viewport);
+  vkCmdSetViewport(command_context->command_buffers[renderer_context->current_frame], 0, 1, &viewport);
 
   VkRect2D scissor = {
     .offset = { 0, 0 },
     .extent = swapchain_context->extent,
   };
 
-  vkCmdSetScissor(command_context->command_buffer, 0, 1, &scissor);
+  vkCmdSetScissor(command_context->command_buffers[renderer_context->current_frame], 0, 1, &scissor);
 
-  vkCmdDraw(command_context->command_buffer, 3, 1, 0, 0);
+  vkCmdDraw(command_context->command_buffers[renderer_context->current_frame], 3, 1, 0, 0);
 
-  vkCmdEndRenderPass(command_context->command_buffer);
+  vkCmdEndRenderPass(command_context->command_buffers[renderer_context->current_frame]);
 
-  VK_CHECK(vkEndCommandBuffer(command_context->command_buffer));
+  VK_CHECK(vkEndCommandBuffer(command_context->command_buffers[renderer_context->current_frame]));
 
-  VkSemaphore wait_semaphore = command_context->image_available_semaphore;
+  VkSemaphore wait_semaphore = renderer_context->image_available_semaphores[renderer_context->current_frame];
   VkPipelineStageFlags wait_stage = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
-  VkSemaphore signal_semaphore = command_context->render_finished_semaphores[image_index];
+  VkSemaphore signal_semaphore = swapchain_context->render_finished_semaphores[image_index];
   VkSwapchainKHR swapchain = swapchain_context->swapchain;
 
   VkSubmitInfo submit_info = {
@@ -84,12 +120,12 @@ void draw_frame(const CommandContext* command_context, const DeviceContext* devi
     .pWaitSemaphores = &wait_semaphore,
     .pWaitDstStageMask = &wait_stage,
     .commandBufferCount = 1,
-    .pCommandBuffers = &command_context->command_buffer,
+    .pCommandBuffers = &command_context->command_buffers[renderer_context->current_frame],
     .signalSemaphoreCount = 1,
     .pSignalSemaphores = &signal_semaphore,
   };
 
-  VK_CHECK(vkQueueSubmit(device_context->graphics_queue, 1, &submit_info, command_context->in_flight_fence));
+  VK_CHECK(vkQueueSubmit(device_context->graphics_queue, 1, &submit_info, renderer_context->in_flight_fences[renderer_context->current_frame]));
 
   VkPresentInfoKHR present_info = {
     .sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR,
@@ -101,5 +137,15 @@ void draw_frame(const CommandContext* command_context, const DeviceContext* devi
   };
 
   result = vkQueuePresentKHR(device_context->present_queue, &present_info);
+
+  if (result == VK_ERROR_OUT_OF_DATE_KHR || result == VK_SUBOPTIMAL_KHR || window_context->framebuffer_resized) return OUTDATED;
+  if (result != VK_SUCCESS) {
+    fprintf(stderr, "Failed to acquire swapchain image!\n");
+    abort();
+  }
+
+  renderer_context->current_frame = (renderer_context->current_frame + 1) % MAX_FRAMES_IN_FLIGHT;
+
+  return SUCCESS;
 
 }

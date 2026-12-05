@@ -91,10 +91,26 @@ bool swapchain_create(SwapchainContext* swapchain_context, const DeviceContext* 
     
   }
 
+  VkSemaphoreCreateInfo semaphore_create_info = {
+    .sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO,
+  };
+
+  MALLOC_CHECK(swapchain_context->render_finished_semaphores = calloc(swapchain_context->image_count, sizeof(VkSemaphore)));
+  for (u32 i = 0; i < swapchain_context->image_count; i++) VK_CHECK(vkCreateSemaphore(device_context->logical_device, &semaphore_create_info, NULL, &swapchain_context->render_finished_semaphores[i]));
+
   return true;
 }
 
 void swapchain_destroy(SwapchainContext* swapchain_context, const DeviceContext* device_context) {
+
+  if (swapchain_context->render_finished_semaphores != NULL) {
+    for (u32 i = 0; i < swapchain_context->image_count; i++) {
+      if (swapchain_context->render_finished_semaphores[i] == VK_NULL_HANDLE) continue;
+      vkDestroySemaphore(device_context->logical_device, swapchain_context->render_finished_semaphores[i], NULL);
+    }
+    free(swapchain_context->render_finished_semaphores);
+    swapchain_context->render_finished_semaphores = NULL;
+  }
 
   if (swapchain_context->image_views != NULL) {
     for (u32 i = 0; i < swapchain_context->image_count; i++) vkDestroyImageView(device_context->logical_device, swapchain_context->image_views[i], NULL);

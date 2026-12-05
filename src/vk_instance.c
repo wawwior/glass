@@ -8,11 +8,12 @@
 #include "util/log.h"
 #include "vk_support.h"
 
-const usize MAX_EXTENSIONS = 16;
+enum {
+  MAX_EXTENSIONS = 16,
+};
 
-const usize VALIDATION_LAYER_COUNT = 1;
-cstr VALIDATION_LAYERS[] = { "VK_LAYER_KHRONOS_validation" };
-
+static const usize VALIDATION_LAYER_COUNT = 1;
+static cstr VALIDATION_LAYERS[] = { "VK_LAYER_KHRONOS_validation" };
 
 bool debug_messenger_create(InstanceContext*);
 void debug_messenger_destroy(InstanceContext*); 
