@@ -13,4 +13,12 @@
   } \
 } while (0)
 
+#define MALLOC_CHECK(call) do { \
+  void* p_ = (call); \
+  if (p_ == NULL) { \
+    fprintf(stderr, "Malloc error at %s:%d\n  in: %s\n", __FILE__, __LINE__, #call); \
+    abort(); \
+  } \
+} while (0)
+
 #endif

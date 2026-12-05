@@ -11,7 +11,9 @@ typedef struct SwapchainContext {
   VkSurfaceFormatKHR surface_format;
   VkExtent2D extent;
 
+  u32 image_count;
   VkImage *images;
+  VkImageView *image_views;
 } SwapchainContext;
 
 bool swapchain_create(SwapchainContext*, const DeviceContext*, const SurfaceContext*, const WindowContext*);

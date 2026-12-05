@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include <stdlib.h>
 #include <vulkan/vulkan_core.h>
 
 #include "vk_swapchain.h"
@@ -28,14 +29,14 @@ bool swapchain_create(SwapchainContext* swapchain_context, const DeviceContext* 
 
   swapchain_context->extent = choose_extent(surface_capabilities, window_context);
 
-  u32 image_count = surface_capabilities.minImageCount + 1;
+  swapchain_context->image_count = surface_capabilities.minImageCount + 1;
 
-  if (surface_capabilities.maxImageCount > 0 && image_count > surface_capabilities.maxImageCount) image_count = surface_capabilities.maxImageCount;
+  if (surface_capabilities.maxImageCount > 0 && swapchain_context->image_count > surface_capabilities.maxImageCount) swapchain_context->image_count = surface_capabilities.maxImageCount;
 
   VkSwapchainCreateInfoKHR swapchain_create_info = {
     .sType = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR,
     .surface = surface_context->surface,
-    .minImageCount = image_count,
+    .minImageCount = swapchain_context->image_count,
     .imageFormat = swapchain_context->surface_format.format,
     .imageColorSpace = swapchain_context->surface_format.colorSpace,
     .imageExtent = swapchain_context->extent,
@@ -58,17 +59,61 @@ bool swapchain_create(SwapchainContext* swapchain_context, const DeviceContext* 
 
   VK_CHECK(vkCreateSwapchainKHR(device_context->logical_device, &swapchain_create_info, NULL, &swapchain_context->swapchain));
 
-  vkGetSwapchainImagesKHR(device_context->logical_device, swapchain_context->swapchain, &image_count, NULL);
-  swapchain_context->images = malloc(image_count * sizeof(VkImage));
-  vkGetSwapchainImagesKHR(device_context->logical_device, swapchain_context->swapchain, &image_count, swapchain_context->images);
+  vkGetSwapchainImagesKHR(device_context->logical_device, swapchain_context->swapchain, &swapchain_context->image_count, NULL);
+  MALLOC_CHECK(swapchain_context->images = calloc(swapchain_context->image_count, sizeof(VkImage)));
+  vkGetSwapchainImagesKHR(device_context->logical_device, swapchain_context->swapchain, &swapchain_context->image_count, swapchain_context->images);
+
+  MALLOC_CHECK(swapchain_context->image_views = calloc(swapchain_context->image_count, sizeof(VkImageView)));
+
+  for (u32 i = 0; i < swapchain_context->image_count; i++) {
+
+    VkImageViewCreateInfo image_view_create_info = {
+      .sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO,
+      .image = swapchain_context->images[i],
+      .viewType = VK_IMAGE_VIEW_TYPE_2D,
+      .format = swapchain_context->surface_format.format,
+      .components = {
+        .r = VK_COMPONENT_SWIZZLE_IDENTITY,
+        .g = VK_COMPONENT_SWIZZLE_IDENTITY,
+        .b = VK_COMPONENT_SWIZZLE_IDENTITY,
+        .a = VK_COMPONENT_SWIZZLE_IDENTITY,
+      },
+      .subresourceRange = {
+        .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
+        .baseMipLevel = 0,
+        .levelCount = 1,
+        .baseArrayLayer = 0,
+        .layerCount = 1,
+      },
+    };
+
+    VK_CHECK(vkCreateImageView(device_context->logical_device, &image_view_create_info, NULL, &swapchain_context->image_views[i]));
+    
+  }
 
   return true;
 }
 
 void swapchain_destroy(SwapchainContext* swapchain_context, const DeviceContext* device_context) {
-  if (swapchain_context->swapchain == VK_NULL_HANDLE) return;
-  vkDestroySwapchainKHR(device_context->logical_device, swapchain_context->swapchain, NULL);
-  swapchain_context->swapchain = VK_NULL_HANDLE;
+
+  if (swapchain_context->image_views) {
+    for (u32 i = 0; i < swapchain_context->image_count; i++) vkDestroyImageView(device_context->logical_device, swapchain_context->image_views[i], NULL);
+    free(swapchain_context->image_views);
+    swapchain_context->image_views = NULL;
+  }
+
+  if (swapchain_context->images) {
+    free(swapchain_context->images);
+    swapchain_context->images = NULL;
+  }
+
+  if (swapchain_context->swapchain == VK_NULL_HANDLE) {
+    vkDestroySwapchainKHR(device_context->logical_device, swapchain_context->swapchain, NULL);
+    swapchain_context->swapchain = VK_NULL_HANDLE;
+  }
+
+  swapchain_context->image_count = 0;
+
 }
 
 static VkSurfaceFormatKHR choose_surface_format(const VkSurfaceFormatKHR* surface_formats, u32 surface_format_count) {
