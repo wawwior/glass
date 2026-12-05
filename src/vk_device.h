@@ -4,9 +4,9 @@
 #include <stdbool.h>
 #include <vulkan/vulkan_core.h>
 
-#include "types.h"
 #include "vk_instance.h"
 #include "vk_surface.h"
+#include "util/types.h"
 
 typedef struct QueueFamilyIndices {
   u32 graphics_family;

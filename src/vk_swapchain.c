@@ -3,7 +3,7 @@
 #include <vulkan/vulkan_core.h>
 
 #include "vk_swapchain.h"
-#include "math.h"
+#include "util/math.h"
 #include "util/log.h"
 
 static VkSurfaceFormatKHR choose_surface_format(const VkSurfaceFormatKHR* surface_formats, u32 surface_format_count);

@@ -1,7 +1,5 @@
-
 #include "window.h"
 
-#include "types.h"
 #include <GLFW/glfw3.h>
 
 const char* WIN_TITLE = "Vulkan";

@@ -3,11 +3,11 @@
 #include <vulkan/vulkan_core.h>
 
 #include "vk_device.h"
-#include "types.h"
-#include "util/log.h"
 #include "vk_instance.h"
 #include "vk_support.h"
 #include "vk_surface.h"
+#include "util/types.h"
+#include "util/log.h"
 
 const usize DEVICE_EXTENSION_COUNT = 1;
 cstr DEVICE_EXTENSIONS[] = { VK_KHR_SWAPCHAIN_EXTENSION_NAME };
@@ -114,7 +114,7 @@ static void find_queue_families(DeviceContext* device_context, const SurfaceCont
 
   for (u32 i = 0; i < queue_family_count; i++) {
     VkBool32 present_support = false;
-    if (queue_family_properties[i].queueFlags | VK_QUEUE_GRAPHICS_BIT) {
+    if (queue_family_properties[i].queueFlags & VK_QUEUE_GRAPHICS_BIT) {
       device_context->queue_family_indices.graphics_family = i;
       device_context->queue_family_indices.has_graphics_family = true;
     }

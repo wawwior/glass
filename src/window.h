@@ -3,7 +3,8 @@
 
 #include <GLFW/glfw3.h>
 #include <stdbool.h>
-#include "types.h"
+
+#include "util/types.h"
 
 typedef struct WindowContext {
   GLFWwindow* window;

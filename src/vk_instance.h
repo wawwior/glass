@@ -4,7 +4,7 @@
 #include <stdbool.h>
 #include <vulkan/vulkan_core.h>
 
-#include "types.h"
+#include "util/types.h"
 
 typedef struct InstanceContext {
   VkInstance instance;

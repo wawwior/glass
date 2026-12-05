@@ -1,10 +1,11 @@
 #ifndef GLASS__VK_SURFACE_H
 #define GLASS__VK_SURFACE_H
 
-#include "vk_instance.h"
-#include "window.h"
 #include <stdbool.h>
 #include <vulkan/vulkan_core.h>
+
+#include "window.h"
+#include "vk_instance.h"
 
 typedef struct SurfaceContext {
   VkSurfaceKHR surface;
