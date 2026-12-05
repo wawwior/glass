@@ -1,6 +1,7 @@
 #ifndef GLASS__APP_H
 #define GLASS__APP_H
 
+#include "vk_framebuffer.h"
 #include "window.h"
 #include "vk_instance.h"
 #include "vk_surface.h"
@@ -15,6 +16,7 @@ typedef struct App {
   DeviceContext device_context;
   SwapchainContext swapchain_context;
   PipelineContext pipeline_context;
+  FramebufferContext framebuffer_context;
 } App;
 
 bool app_run(App*);

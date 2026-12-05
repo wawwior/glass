@@ -15,6 +15,7 @@ SRC = src/main.c \
 		src/vk_device.c \
 		src/vk_swapchain.c \
 		src/vk_pipeline.c \
+		src/vk_framebuffer.c \
 		src/util/file.c
 
 OBJ = $(patsubst src/%.c,$(BUILD)/obj/%.o,$(SRC))

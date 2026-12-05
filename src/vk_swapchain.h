@@ -1,9 +1,9 @@
 #ifndef GLASS__VK_SWAPCHAIN_H
 #define GLASS__VK_SWAPCHAIN_H
 
-#include "vk_device.h"
 #include <stdbool.h>
 #include <vulkan/vulkan_core.h>
+#include "vk_device.h"
 
 typedef struct SwapchainContext {
   VkSwapchainKHR swapchain;

@@ -1,4 +1,5 @@
 #include "app.h"
+#include "vk_framebuffer.h"
 #include "vk_pipeline.h"
 #include "vk_swapchain.h"
 
@@ -20,6 +21,7 @@ bool app_init(App* app) {
   if (!device_create(&app->device_context, &app->instance_context, &app->surface_context)) return false;
   if (!swapchain_create(&app->swapchain_context, &app->device_context, &app->surface_context, &app->window_context)) return false;
   if (!pipeline_create(&app->pipeline_context, &app->device_context, &app->swapchain_context)) return false;
+  if (!framebuffer_create(&app->framebuffer_context, &app->swapchain_context, &app->pipeline_context, &app->device_context)) return false;
 
   return true;
 }
@@ -31,6 +33,7 @@ void app_loop(App* app) {
 }
 
 void app_cleanup(App* app) {
+  framebuffer_destroy(&app->framebuffer_context, &app->swapchain_context, &app->device_context);
   pipeline_destroy(&app->pipeline_context, &app->device_context);
   swapchain_destroy(&app->swapchain_context, &app->device_context);
   device_destroy(&app->device_context);
