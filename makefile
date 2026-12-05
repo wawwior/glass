@@ -14,7 +14,8 @@ SRC = src/main.c \
 		src/vk_support.c \
 		src/vk_device.c \
 		src/vk_swapchain.c \
-		src/vk_pipeline.c
+		src/vk_pipeline.c \
+		src/util/file.c
 
 OBJ = $(patsubst src/%.c,$(BUILD)/obj/%.o,$(SRC))
 DEP = $(OBJ:.o=.d)

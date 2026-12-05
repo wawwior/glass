@@ -19,7 +19,7 @@ bool app_init(App* app) {
   if (!surface_create(&app->surface_context, &app->window_context, &app->instance_context)) return false;
   if (!device_create(&app->device_context, &app->instance_context, &app->surface_context)) return false;
   if (!swapchain_create(&app->swapchain_context, &app->device_context, &app->surface_context, &app->window_context)) return false;
-  if (!pipeline_create(&app->pipeline_context)) return false;
+  if (!pipeline_create(&app->pipeline_context, &app->device_context)) return false;
 
   return true;
 }
