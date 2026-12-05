@@ -9,7 +9,8 @@ SRC = src/main.c \
 		src/vk_surface.c \
 		src/vk_support.c \
 		src/vk_device.c \
-		src/vk_swapchain.c
+		src/vk_swapchain.c \
+		src/vk_pipeline.c
 
 TARGET = glass
 
