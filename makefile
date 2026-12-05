@@ -26,12 +26,15 @@ all: $(TARGET) shaders
 shaders: $(SHADER_SPV)
 
 $(TARGET): $(OBJ) $(SHADER_SPV) | $(BUILD)
+	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -o $@ $(OBJ) $(LDFLAGS)
 
 $(BUILD)/obj/%.o: src/%.c $(MAKEFILE_LIST) | $(BUILD)/obj
+	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -MMD -MP -c $< -o $@
 
 $(BUILD)/shaders/%.spv: shaders/% | $(BUILD)/shaders
+	@mkdir -p $(dir $@)
 	$(GLSLC) $< -o $@
 
 $(BUILD) $(BUILD)/obj $(BUILD)/shaders:
