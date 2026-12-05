@@ -60,8 +60,6 @@ bool device_create(DeviceContext* device_context, const InstanceContext* instanc
     .pQueueCreateInfos = device_queue_create_infos,
     .queueCreateInfoCount = 2,
     .pEnabledFeatures = &physical_device_features,
-    .enabledLayerCount = instance_context->layer_count,
-    .ppEnabledLayerNames = instance_context->layers,
     .enabledExtensionCount = DEVICE_EXTENSION_COUNT,
     .ppEnabledExtensionNames = DEVICE_EXTENSIONS,
   };

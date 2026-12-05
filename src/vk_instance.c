@@ -42,7 +42,6 @@ bool instance_create(InstanceContext* context) {
     context->layer_count = VALIDATION_LAYER_COUNT;
     extensions[extension_count++] = VK_EXT_DEBUG_UTILS_EXTENSION_NAME;
     context->validation_enabled = true;
-    if (!debug_messenger_create(context)) return false;
   } else {
     fprintf(stderr, "Validation requested but unavailable; continuing without.\n");
   }
@@ -83,6 +82,9 @@ bool instance_create(InstanceContext* context) {
   };
 
   VK_CHECK(vkCreateInstance(&instance_create_info, NULL, &context->instance));
+
+  if (context->validation_enabled && !debug_messenger_create(context)) return false;
+
   return true;
 }
 

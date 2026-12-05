@@ -43,7 +43,7 @@ bool swapchain_create(SwapchainContext* swapchain_context, const DeviceContext* 
     .imageArrayLayers = 1,
     .imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT,
     .preTransform = surface_capabilities.currentTransform,
-    .compositeAlpha = VK_COMPOSITE_ALPHA_INHERIT_BIT_KHR,
+    .compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR,
     .presentMode = present_mode,
     .clipped = VK_TRUE,
     .oldSwapchain = VK_NULL_HANDLE,
@@ -96,18 +96,18 @@ bool swapchain_create(SwapchainContext* swapchain_context, const DeviceContext* 
 
 void swapchain_destroy(SwapchainContext* swapchain_context, const DeviceContext* device_context) {
 
-  if (swapchain_context->image_views) {
+  if (swapchain_context->image_views != NULL) {
     for (u32 i = 0; i < swapchain_context->image_count; i++) vkDestroyImageView(device_context->logical_device, swapchain_context->image_views[i], NULL);
     free(swapchain_context->image_views);
     swapchain_context->image_views = NULL;
   }
 
-  if (swapchain_context->images) {
+  if (swapchain_context->images != NULL) {
     free(swapchain_context->images);
     swapchain_context->images = NULL;
   }
 
-  if (swapchain_context->swapchain == VK_NULL_HANDLE) {
+  if (swapchain_context->swapchain != VK_NULL_HANDLE) {
     vkDestroySwapchainKHR(device_context->logical_device, swapchain_context->swapchain, NULL);
     swapchain_context->swapchain = VK_NULL_HANDLE;
   }
