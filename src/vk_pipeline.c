@@ -100,7 +100,7 @@ bool pipeline_create(PipelineContext* pipeline_context, const DeviceContext* dev
     .alphaBlendOp = VK_BLEND_OP_ADD,
   };
 
-  VkPipelineColorBlendStateCreateInfo color_blend_crate_info = {
+  VkPipelineColorBlendStateCreateInfo color_blend_create_info = {
     .sType = VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO,
     .logicOpEnable = VK_FALSE,
     .attachmentCount = 1,
@@ -144,6 +144,24 @@ bool pipeline_create(PipelineContext* pipeline_context, const DeviceContext* dev
   };
 
   VK_CHECK(vkCreateRenderPass(device_context->logical_device, &render_pass_create_info, NULL, &pipeline_context->render_pass));
+
+  VkGraphicsPipelineCreateInfo graphics_pipeline_create_info = {
+    .sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO,
+    .stageCount = 2,
+    .pStages = shader_stage_create_infos,
+    .pVertexInputState = &vertex_input_create_info,
+    .pInputAssemblyState = &input_assembly_create_info,
+    .pViewportState = &viewport_state_create_info,
+    .pRasterizationState = &rasterization_state_create_info,
+    .pMultisampleState = &multisample_state_create_info,
+    .pColorBlendState = &color_blend_create_info,
+    .pDynamicState = &dynamic_state_create_info,
+    .layout = pipeline_context->layout,
+    .renderPass = pipeline_context->render_pass,
+    .subpass = 0,
+  };
+
+  VK_CHECK(vkCreateGraphicsPipelines(device_context->logical_device, VK_NULL_HANDLE, 1, &graphics_pipeline_create_info, NULL, &pipeline_context->pipeline));
  
   vkDestroyShaderModule(device_context->logical_device, fragment_shader_module, NULL);
   vkDestroyShaderModule(device_context->logical_device, vertex_shader_module, NULL);
@@ -156,6 +174,10 @@ bool pipeline_create(PipelineContext* pipeline_context, const DeviceContext* dev
 
 
 void pipeline_destroy(PipelineContext* pipeline_context, const DeviceContext* device_context) {
+  if (pipeline_context->pipeline != VK_NULL_HANDLE) {
+    vkDestroyPipeline(device_context->logical_device, pipeline_context->pipeline, NULL);
+    pipeline_context->pipeline = VK_NULL_HANDLE;
+  }
   if (pipeline_context->render_pass != VK_NULL_HANDLE) {
     vkDestroyRenderPass(device_context->logical_device, pipeline_context->render_pass, NULL);
     pipeline_context->render_pass = VK_NULL_HANDLE;

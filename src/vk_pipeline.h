@@ -8,6 +8,8 @@
 #include "vk_swapchain.h"
 
 typedef struct PipelineContext {
+  VkPipeline pipeline;
+
   VkRenderPass render_pass;
   VkPipelineLayout layout;
 } PipelineContext;
