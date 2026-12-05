@@ -2,9 +2,10 @@
 #define GLASS__RENDERER_H
 
 #include "vk_commands.h"
+#include "vk_device.h"
 #include "vk_framebuffer.h"
 #include "vk_pipeline.h"
 
-void record_command_buffer(const CommandContext*, const PipelineContext*, const FramebufferContext*, const SwapchainContext*, u32 image_index);
+void draw_frame(const CommandContext*, const DeviceContext*, const PipelineContext*, const FramebufferContext*, const SwapchainContext*);
 
 #endif

@@ -23,6 +23,8 @@
               shaderc
               gnumake
 
+              gdb
+
               clang-tools
               bear
               glsl_analyzer
@@ -35,12 +37,6 @@
               vulkan-headers
               vulkan-loader
               vulkan-validation-layers
-
-              # libx11
-              # libxcursor
-              # libxi
-              # libxrandr
-
             ];
 
             VK_LAYER_PATH = "${pkgs.vulkan-validation-layers}/share/vulkan/explicit_layer.d";

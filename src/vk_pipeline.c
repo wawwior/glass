@@ -16,11 +16,11 @@ static VkShaderModuleCreateInfo build_shader_module_create_info(FileContent shad
 
 bool pipeline_create(PipelineContext* pipeline_context, const DeviceContext* device_context, const SwapchainContext* swapchain_context) {
 
-  FileContent vertex_shader = read_binary_file("../shaders/shader.vert");
-  FileContent fragmet_shader = read_binary_file("../shaders/shader.frag");
+  FileContent vertex_shader = read_binary_file("build/shaders/shader.vert.spv");
+  FileContent fragment_shader = read_binary_file("build/shaders/shader.frag.spv");
 
   VkShaderModuleCreateInfo vertex_shader_module_create_info = build_shader_module_create_info(vertex_shader);
-  VkShaderModuleCreateInfo fragment_shader_module_create_info = build_shader_module_create_info(fragmet_shader);
+  VkShaderModuleCreateInfo fragment_shader_module_create_info = build_shader_module_create_info(fragment_shader);
 
   VkShaderModule vertex_shader_module;
   VkShaderModule fragment_shader_module;
@@ -135,12 +135,23 @@ bool pipeline_create(PipelineContext* pipeline_context, const DeviceContext* dev
     .pColorAttachments = &color_attachment_reference,
   };
 
+  VkSubpassDependency dependency = {
+    .srcSubpass = VK_SUBPASS_EXTERNAL,
+    .dstSubpass = 0,
+    .srcStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,
+    .srcAccessMask = 0,
+    .dstStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,
+    .dstAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT,
+  };
+
   VkRenderPassCreateInfo render_pass_create_info = {
     .sType = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO,
     .attachmentCount = 1,
     .pAttachments = &color_attachment,
     .subpassCount = 1,
     .pSubpasses = &subpass_description,
+    .dependencyCount = 1,
+    .pDependencies = &dependency,
   };
 
   VK_CHECK(vkCreateRenderPass(device_context->logical_device, &render_pass_create_info, NULL, &pipeline_context->render_pass));
@@ -166,7 +177,7 @@ bool pipeline_create(PipelineContext* pipeline_context, const DeviceContext* dev
   vkDestroyShaderModule(device_context->logical_device, fragment_shader_module, NULL);
   vkDestroyShaderModule(device_context->logical_device, vertex_shader_module, NULL);
 
-  free(fragmet_shader.data);
+  free(fragment_shader.data);
   free(vertex_shader.data);
   
   return true;

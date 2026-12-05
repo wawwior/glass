@@ -48,9 +48,14 @@ bool device_create(DeviceContext* device_context, const InstanceContext* instanc
 
   f32 queue_priority = 1.0;
 
-  VkDeviceQueueCreateInfo device_queue_create_infos[] = {
-    build_device_queue_create_info(device_context->queue_family_indices.graphics_family, &queue_priority),
-    build_device_queue_create_info(device_context->queue_family_indices.present_family, &queue_priority),
+  u32 family_count = device_context->queue_family_indices.graphics_family == device_context->queue_family_indices.present_family ? 1 : 2;
+
+  VkDeviceQueueCreateInfo device_queue_create_infos[family_count];
+
+  device_queue_create_infos[0] = build_device_queue_create_info(device_context->queue_family_indices.graphics_family, &queue_priority);
+
+  if (family_count == 2) {
+    device_queue_create_infos[1] = build_device_queue_create_info(device_context->queue_family_indices.present_family, &queue_priority);
   };
 
   VkPhysicalDeviceFeatures physical_device_features = {0};
@@ -58,7 +63,7 @@ bool device_create(DeviceContext* device_context, const InstanceContext* instanc
   VkDeviceCreateInfo device_create_info = {
     .sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO,
     .pQueueCreateInfos = device_queue_create_infos,
-    .queueCreateInfoCount = 2,
+    .queueCreateInfoCount = family_count,
     .pEnabledFeatures = &physical_device_features,
     .enabledExtensionCount = DEVICE_EXTENSION_COUNT,
     .ppEnabledExtensionNames = DEVICE_EXTENSIONS,

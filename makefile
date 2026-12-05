@@ -1,5 +1,5 @@
 CC = gcc
-CFLAGS = -std=c17 -g -O2 -Wall -Wextra -pedantic -fsanitize=address
+CFLAGS = -std=c17 -g -O2 -Wall -Wextra -pedantic
 LDFLAGS = -lglfw -lvulkan -ldl -lpthread
 GLSLC = glslc
 
