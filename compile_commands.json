@@ -63,6 +63,27 @@
     "output": "build/obj/window.o"
   },
   {
+    "file": "src/renderer.c",
+    "arguments": [
+      "/nix/store/ifybrwbk9v444cbc1nw2w40l7dfkxpjd-gcc-wrapper-16.2.0/bin/gcc",
+      "-std=c17",
+      "-g",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-pedantic",
+      "-fsanitize=address",
+      "-MMD",
+      "-MP",
+      "-c",
+      "src/renderer.c",
+      "-o",
+      "build/obj/renderer.o"
+    ],
+    "directory": "/home/lyre/projects/c/glass",
+    "output": "build/obj/renderer.o"
+  },
+  {
     "file": "src/vk_instance.c",
     "arguments": [
       "/nix/store/ifybrwbk9v444cbc1nw2w40l7dfkxpjd-gcc-wrapper-16.2.0/bin/gcc",
@@ -187,5 +208,68 @@
     ],
     "directory": "/home/lyre/projects/c/glass",
     "output": "build/obj/vk_pipeline.o"
+  },
+  {
+    "file": "src/vk_framebuffer.c",
+    "arguments": [
+      "/nix/store/ifybrwbk9v444cbc1nw2w40l7dfkxpjd-gcc-wrapper-16.2.0/bin/gcc",
+      "-std=c17",
+      "-g",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-pedantic",
+      "-fsanitize=address",
+      "-MMD",
+      "-MP",
+      "-c",
+      "src/vk_framebuffer.c",
+      "-o",
+      "build/obj/vk_framebuffer.o"
+    ],
+    "directory": "/home/lyre/projects/c/glass",
+    "output": "build/obj/vk_framebuffer.o"
+  },
+  {
+    "file": "src/vk_commands.c",
+    "arguments": [
+      "/nix/store/ifybrwbk9v444cbc1nw2w40l7dfkxpjd-gcc-wrapper-16.2.0/bin/gcc",
+      "-std=c17",
+      "-g",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-pedantic",
+      "-fsanitize=address",
+      "-MMD",
+      "-MP",
+      "-c",
+      "src/vk_commands.c",
+      "-o",
+      "build/obj/vk_commands.o"
+    ],
+    "directory": "/home/lyre/projects/c/glass",
+    "output": "build/obj/vk_commands.o"
+  },
+  {
+    "file": "src/util/file.c",
+    "arguments": [
+      "/nix/store/ifybrwbk9v444cbc1nw2w40l7dfkxpjd-gcc-wrapper-16.2.0/bin/gcc",
+      "-std=c17",
+      "-g",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-pedantic",
+      "-fsanitize=address",
+      "-MMD",
+      "-MP",
+      "-c",
+      "src/util/file.c",
+      "-o",
+      "build/obj/util/file.o"
+    ],
+    "directory": "/home/lyre/projects/c/glass",
+    "output": "build/obj/util/file.o"
   }
 ]

@@ -9,6 +9,7 @@ TARGET = $(BUILD)/glass
 SRC = src/main.c \
 		src/app.c \
 		src/window.c \
+		src/renderer.c \
 		src/vk_instance.c \
 		src/vk_surface.c \
 		src/vk_support.c \
@@ -16,6 +17,7 @@ SRC = src/main.c \
 		src/vk_swapchain.c \
 		src/vk_pipeline.c \
 		src/vk_framebuffer.c \
+		src/vk_commands.c \
 		src/util/file.c
 
 OBJ = $(patsubst src/%.c,$(BUILD)/obj/%.o,$(SRC))

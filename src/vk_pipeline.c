@@ -161,7 +161,7 @@ bool pipeline_create(PipelineContext* pipeline_context, const DeviceContext* dev
     .subpass = 0,
   };
 
-  VK_CHECK(vkCreateGraphicsPipelines(device_context->logical_device, VK_NULL_HANDLE, 1, &graphics_pipeline_create_info, NULL, &pipeline_context->pipeline));
+  VK_CHECK(vkCreateGraphicsPipelines(device_context->logical_device, VK_NULL_HANDLE, 1, &graphics_pipeline_create_info, NULL, &pipeline_context->graphics_pipeline));
  
   vkDestroyShaderModule(device_context->logical_device, fragment_shader_module, NULL);
   vkDestroyShaderModule(device_context->logical_device, vertex_shader_module, NULL);
@@ -174,9 +174,9 @@ bool pipeline_create(PipelineContext* pipeline_context, const DeviceContext* dev
 
 
 void pipeline_destroy(PipelineContext* pipeline_context, const DeviceContext* device_context) {
-  if (pipeline_context->pipeline != VK_NULL_HANDLE) {
-    vkDestroyPipeline(device_context->logical_device, pipeline_context->pipeline, NULL);
-    pipeline_context->pipeline = VK_NULL_HANDLE;
+  if (pipeline_context->graphics_pipeline != VK_NULL_HANDLE) {
+    vkDestroyPipeline(device_context->logical_device, pipeline_context->graphics_pipeline, NULL);
+    pipeline_context->graphics_pipeline = VK_NULL_HANDLE;
   }
   if (pipeline_context->render_pass != VK_NULL_HANDLE) {
     vkDestroyRenderPass(device_context->logical_device, pipeline_context->render_pass, NULL);
