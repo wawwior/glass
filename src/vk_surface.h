@@ -10,7 +10,7 @@ typedef struct SurfaceContext {
   VkSurfaceKHR surface;
 } SurfaceContext;
 
-bool surface_create(SurfaceContext*, WindowContext*, InstanceContext*);
-void surface_destroy(SurfaceContext*, InstanceContext*);
+bool surface_create(SurfaceContext*, const WindowContext*, const InstanceContext*);
+void surface_destroy(SurfaceContext*, const InstanceContext*);
 
 #endif

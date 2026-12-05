@@ -21,4 +21,9 @@ typedef double f64;
 typedef char* str;
 typedef const char* cstr;
 
+typedef struct {
+  cstr data;
+  usize len;
+} String;
+
 #endif

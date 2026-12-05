@@ -5,11 +5,11 @@
 #include "math.h"
 #include "util/log.h"
 
-static VkSurfaceFormatKHR choose_surface_format(VkSurfaceFormatKHR* surface_formats, u32 surface_format_count);
-static VkPresentModeKHR choose_present_mode(VkPresentModeKHR* present_modes, u32 present_mode_count);
-static VkExtent2D choose_extent(const VkSurfaceCapabilitiesKHR, WindowContext* window_context);
+static VkSurfaceFormatKHR choose_surface_format(const VkSurfaceFormatKHR* surface_formats, u32 surface_format_count);
+static VkPresentModeKHR choose_present_mode(const VkPresentModeKHR* present_modes, u32 present_mode_count);
+static VkExtent2D choose_extent(VkSurfaceCapabilitiesKHR surface_capabilities, const WindowContext* window_context);
 
-bool swapchain_create(SwapchainContext* swapchain_context, DeviceContext* device_context, SurfaceContext* surface_context, WindowContext* window_context)  {
+bool swapchain_create(SwapchainContext* swapchain_context, const DeviceContext* device_context, const SurfaceContext* surface_context, const WindowContext* window_context)  {
 
   VkSurfaceCapabilitiesKHR surface_capabilities;
   vkGetPhysicalDeviceSurfaceCapabilitiesKHR(device_context->physical_device, surface_context->surface, &surface_capabilities);
@@ -65,27 +65,27 @@ bool swapchain_create(SwapchainContext* swapchain_context, DeviceContext* device
   return true;
 }
 
-void swapchain_destroy(SwapchainContext* swapchain_context, DeviceContext* device_context) {
+void swapchain_destroy(SwapchainContext* swapchain_context, const DeviceContext* device_context) {
   if (swapchain_context->swapchain == VK_NULL_HANDLE) return;
   vkDestroySwapchainKHR(device_context->logical_device, swapchain_context->swapchain, NULL);
   swapchain_context->swapchain = VK_NULL_HANDLE;
 }
 
-static VkSurfaceFormatKHR choose_surface_format(VkSurfaceFormatKHR* surface_formats, u32 surface_format_count) {
+static VkSurfaceFormatKHR choose_surface_format(const VkSurfaceFormatKHR* surface_formats, u32 surface_format_count) {
   for (u32 i = 0; i < surface_format_count; i++) {
     if (surface_formats[i].format == VK_FORMAT_B8G8R8A8_SRGB && surface_formats[i].colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR) return surface_formats[i];
   }
   return surface_formats[0];
 }
 
-static VkPresentModeKHR choose_present_mode(VkPresentModeKHR* present_modes, u32 present_mode_count) {
+static VkPresentModeKHR choose_present_mode(const VkPresentModeKHR* present_modes, u32 present_mode_count) {
   for (u32 i = 0; i < present_mode_count; i++) {
     if (present_modes[i] == VK_PRESENT_MODE_MAILBOX_KHR) return present_modes[i];
   }
   return VK_PRESENT_MODE_FIFO_KHR;
 }
 
-static VkExtent2D choose_extent(const VkSurfaceCapabilitiesKHR surface_capabilities, WindowContext* window_context) {
+static VkExtent2D choose_extent(VkSurfaceCapabilitiesKHR surface_capabilities, const WindowContext* window_context) {
 
   if (surface_capabilities.currentExtent.width != UINT32_MAX) return surface_capabilities.currentExtent;
 

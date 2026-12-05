@@ -7,12 +7,14 @@
 
 typedef struct SwapchainContext {
   VkSwapchainKHR swapchain;
-  VkImage *images;
+
   VkSurfaceFormatKHR surface_format;
   VkExtent2D extent;
+
+  VkImage *images;
 } SwapchainContext;
 
-bool swapchain_create(SwapchainContext*, DeviceContext*, SurfaceContext*, WindowContext*);
-void swapchain_destroy(SwapchainContext*, DeviceContext*);
+bool swapchain_create(SwapchainContext*, const DeviceContext*, const SurfaceContext*, const WindowContext*);
+void swapchain_destroy(SwapchainContext*, const DeviceContext*);
 
 #endif

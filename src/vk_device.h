@@ -23,7 +23,7 @@ typedef struct DeviceContext {
   VkQueue present_queue;
 } DeviceContext;
 
-bool device_create(DeviceContext* device_context, InstanceContext* instance_context, SurfaceContext* surface_context);
-void device_destroy(DeviceContext* device_context);
+bool device_create(DeviceContext*, const InstanceContext*, const SurfaceContext*);
+void device_destroy(DeviceContext*);
 
 #endif

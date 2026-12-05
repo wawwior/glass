@@ -12,11 +12,11 @@
 const usize DEVICE_EXTENSION_COUNT = 1;
 cstr DEVICE_EXTENSIONS[] = { VK_KHR_SWAPCHAIN_EXTENSION_NAME };
 
-static bool is_device_suitable(DeviceContext*, SurfaceContext*);
-static void find_queue_families(DeviceContext*, SurfaceContext*);
-static VkDeviceQueueCreateInfo build_device_queue_create_info(u32 family_index, f32* priority);
+static bool is_device_suitable(DeviceContext*, const SurfaceContext*);
+static void find_queue_families(DeviceContext*, const SurfaceContext*);
+static VkDeviceQueueCreateInfo build_device_queue_create_info(u32 family_index, const f32* priority);
 
-bool device_create(DeviceContext* device_context, InstanceContext* instance_context, SurfaceContext* surface_context) {
+bool device_create(DeviceContext* device_context, const InstanceContext* instance_context, const SurfaceContext* surface_context) {
   device_context->physical_device = VK_NULL_HANDLE;
   device_context->logical_device = VK_NULL_HANDLE;
 
@@ -80,7 +80,7 @@ void device_destroy(DeviceContext *context) {
   context->logical_device = VK_NULL_HANDLE;
 }
 
-static VkDeviceQueueCreateInfo build_device_queue_create_info(u32 family_index, f32* priority) {
+static VkDeviceQueueCreateInfo build_device_queue_create_info(u32 family_index, const f32* priority) {
   return (VkDeviceQueueCreateInfo) {
     .sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO,
     .queueFamilyIndex = family_index,
@@ -89,7 +89,7 @@ static VkDeviceQueueCreateInfo build_device_queue_create_info(u32 family_index, 
   };
 }
 
-static bool is_device_suitable(DeviceContext* device_context, SurfaceContext* surface_context) {
+static bool is_device_suitable(DeviceContext* device_context, const SurfaceContext* surface_context) {
 
   VkPhysicalDeviceProperties device_properties;
   vkGetPhysicalDeviceProperties(device_context->physical_device, &device_properties);
@@ -108,7 +108,7 @@ static bool is_device_suitable(DeviceContext* device_context, SurfaceContext* su
          && present_mode_count != 0;
 }
 
-static void find_queue_families(DeviceContext* device_context, SurfaceContext* surface_context) {
+static void find_queue_families(DeviceContext* device_context, const SurfaceContext* surface_context) {
   u32 queue_family_count = 0;
   vkGetPhysicalDeviceQueueFamilyProperties(device_context->physical_device, &queue_family_count, NULL);
   VkQueueFamilyProperties queue_family_properties[queue_family_count];
