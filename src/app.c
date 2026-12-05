@@ -31,7 +31,7 @@ void app_loop(App* app) {
 }
 
 void app_cleanup(App* app) {
-  pipeline_destroy(&app->pipeline_context);
+  pipeline_destroy(&app->pipeline_context, &app->device_context);
   swapchain_destroy(&app->swapchain_context, &app->device_context);
   device_destroy(&app->device_context);
   surface_destroy(&app->surface_context, &app->instance_context);
