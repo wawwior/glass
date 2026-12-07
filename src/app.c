@@ -1,7 +1,6 @@
 #include "app.h"
 #include "renderer.h"
 #include "vk_commands.h"
-#include "vk_framebuffer.h"
 #include "vk_pipeline.h"
 #include "vk_swapchain.h"
 #include "window.h"
@@ -36,8 +35,6 @@ bool app_init(App* app) {
   if (!swapchain_create(&app->swapchain_context, &app->device_context, &app->surface_context, &app->window_context)) return false;
   puts("#pipeline_create()");
   if (!pipeline_create(&app->pipeline_context, &app->device_context, &app->swapchain_context)) return false;
-  puts("#framebuffer_create()");
-  if (!framebuffer_create(&app->framebuffer_context, &app->swapchain_context, &app->pipeline_context, &app->device_context)) return false;
   puts("#commands_create()");
   if (!commands_create(&app->commands_context, &app->device_context)) return false;
   puts("#renderer_create()");
@@ -51,7 +48,7 @@ void app_loop(App* app) {
 
     glfwPollEvents();
 
-    DrawResult result = renderer_draw_frame(&app->renderer_context, &app->commands_context, &app->device_context, &app->pipeline_context, &app->framebuffer_context, &app->swapchain_context, &app->window_context);
+    DrawResult result = renderer_draw_frame(&app->renderer_context, &app->commands_context, &app->device_context, &app->pipeline_context, &app->swapchain_context, &app->window_context);
 
     if (result == OUTDATED) {
 
@@ -63,14 +60,10 @@ void app_loop(App* app) {
       
       vkDeviceWaitIdle(app->device_context.logical_device);
 
-      puts("#framebuffer_destroy()");
-      framebuffer_destroy(&app->framebuffer_context, &app->swapchain_context, &app->device_context);
       puts("#swapchain_destroy()");
       swapchain_destroy(&app->swapchain_context, &app->device_context);
       puts("#swapchain_create()");
       swapchain_create(&app->swapchain_context, &app->device_context, &app->surface_context, &app->window_context);
-      puts("#framebuffer_create()");
-      framebuffer_create(&app->framebuffer_context, &app->swapchain_context, &app->pipeline_context, &app->device_context);
     }
   }
   vkDeviceWaitIdle(app->device_context.logical_device);
@@ -81,8 +74,6 @@ void app_cleanup(App* app) {
   renderer_destroy(&app->renderer_context, &app->device_context);
   puts("#commands_destroy()");
   commands_destroy(&app->commands_context, &app->device_context);
-  puts("#framebuffer_destroy()");
-  framebuffer_destroy(&app->framebuffer_context, &app->swapchain_context, &app->device_context);
   puts("#pipeline_destroy()");
   pipeline_destroy(&app->pipeline_context, &app->device_context);
   puts("#swapchain_destroy()");

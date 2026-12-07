@@ -5,6 +5,7 @@
 
 #include "util/file.h"
 #include "util/log.h"
+#include "vk_swapchain.h"
 
 const usize DYNAMIC_STATE_COUNT = 2;
 const VkDynamicState DYNAMIC_STATES[] = {
@@ -113,48 +114,11 @@ bool pipeline_create(PipelineContext* pipeline_context, const DeviceContext* dev
 
   VK_CHECK(vkCreatePipelineLayout(device_context->logical_device, &pipeline_layout_create_info, NULL, &pipeline_context->layout));
 
-  VkAttachmentDescription color_attachment = {
-    .format = swapchain_context->surface_format.format,
-    .samples = VK_SAMPLE_COUNT_1_BIT,
-    .loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR,
-    .storeOp = VK_ATTACHMENT_STORE_OP_STORE,
-    .stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE,
-    .stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE,
-    .initialLayout = VK_IMAGE_LAYOUT_UNDEFINED,
-    .finalLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR,
-  };
-
-  VkAttachmentReference color_attachment_reference = {
-    .attachment = 0,
-    .layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
-  };
-
-  VkSubpassDescription subpass_description = {
-    .pipelineBindPoint = VK_PIPELINE_BIND_POINT_GRAPHICS,
+  VkPipelineRenderingCreateInfo pipeline_rendering_create_info = {
+    .sType = VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO,
     .colorAttachmentCount = 1,
-    .pColorAttachments = &color_attachment_reference,
+    .pColorAttachmentFormats = &swapchain_context->surface_format.format
   };
-
-  VkSubpassDependency dependency = {
-    .srcSubpass = VK_SUBPASS_EXTERNAL,
-    .dstSubpass = 0,
-    .srcStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,
-    .srcAccessMask = 0,
-    .dstStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,
-    .dstAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT,
-  };
-
-  VkRenderPassCreateInfo render_pass_create_info = {
-    .sType = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO,
-    .attachmentCount = 1,
-    .pAttachments = &color_attachment,
-    .subpassCount = 1,
-    .pSubpasses = &subpass_description,
-    .dependencyCount = 1,
-    .pDependencies = &dependency,
-  };
-
-  VK_CHECK(vkCreateRenderPass(device_context->logical_device, &render_pass_create_info, NULL, &pipeline_context->render_pass));
 
   VkGraphicsPipelineCreateInfo graphics_pipeline_create_info = {
     .sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO,
@@ -168,8 +132,8 @@ bool pipeline_create(PipelineContext* pipeline_context, const DeviceContext* dev
     .pColorBlendState = &color_blend_create_info,
     .pDynamicState = &dynamic_state_create_info,
     .layout = pipeline_context->layout,
-    .renderPass = pipeline_context->render_pass,
-    .subpass = 0,
+    .renderPass = NULL,
+    .pNext = &pipeline_rendering_create_info,
   };
 
   VK_CHECK(vkCreateGraphicsPipelines(device_context->logical_device, VK_NULL_HANDLE, 1, &graphics_pipeline_create_info, NULL, &pipeline_context->graphics_pipeline));

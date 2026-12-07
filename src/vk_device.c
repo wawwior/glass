@@ -58,15 +58,34 @@ bool device_create(DeviceContext* device_context, const InstanceContext* instanc
     device_queue_create_infos[1] = build_device_queue_create_info(device_context->queue_family_indices.present_family, &queue_priority);
   };
 
-  VkPhysicalDeviceFeatures physical_device_features = {0};
+  VkPhysicalDeviceExtendedDynamicStateFeaturesEXT features_dynamic_state = {
+    .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_DYNAMIC_STATE_FEATURES_EXT,
+    .extendedDynamicState = VK_TRUE,
+  };
+  VkPhysicalDeviceVulkan13Features features_vulkan_1_3 = {
+    .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES,
+    .pNext = &features_dynamic_state,
+    .synchronization2 = VK_TRUE,
+    .dynamicRendering = VK_TRUE,
+  };
+  VkPhysicalDeviceVulkan11Features features_vulkan_1_1 = {
+    .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_1_FEATURES,
+    .pNext = &features_vulkan_1_3,
+    .shaderDrawParameters = VK_TRUE,
+  };
+  VkPhysicalDeviceFeatures2 feature_chain = {
+    .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2,
+    .pNext = &features_vulkan_1_1,
+  };
 
   VkDeviceCreateInfo device_create_info = {
     .sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO,
     .pQueueCreateInfos = device_queue_create_infos,
     .queueCreateInfoCount = family_count,
-    .pEnabledFeatures = &physical_device_features,
+    .pEnabledFeatures = NULL,
     .enabledExtensionCount = DEVICE_EXTENSION_COUNT,
     .ppEnabledExtensionNames = DEVICE_EXTENSIONS,
+    .pNext = &feature_chain
   };
 
   VK_CHECK(vkCreateDevice(device_context->physical_device, &device_create_info, NULL, &device_context->logical_device));
@@ -103,12 +122,33 @@ static bool is_device_suitable(DeviceContext* device_context, const SurfaceConte
   u32 present_mode_count;
   vkGetPhysicalDeviceSurfacePresentModesKHR(device_context->physical_device, surface_context->surface, &present_mode_count, NULL);
 
+  VkPhysicalDeviceExtendedDynamicStateFeaturesEXT features_dynamic_state = {
+    .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_DYNAMIC_STATE_FEATURES_EXT,
+  };
+  VkPhysicalDeviceVulkan13Features features_vulkan_1_3 = {
+    .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES,
+    .pNext = &features_dynamic_state,
+  };
+  VkPhysicalDeviceVulkan11Features features_vulkan_1_1 = {
+    .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_1_FEATURES,
+    .pNext = &features_vulkan_1_3,
+  };
+  VkPhysicalDeviceFeatures2 feature_chain = {
+    .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2,
+    .pNext = &features_vulkan_1_1,
+  };
+  vkGetPhysicalDeviceFeatures2(device_context->physical_device, &feature_chain);
+
   return device_properties.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU
          && device_context->queue_family_indices.has_graphics_family
          && device_context->queue_family_indices.has_present_family
          && vk_has_device_extensions(device_context->physical_device, DEVICE_EXTENSIONS, DEVICE_EXTENSION_COUNT)
          && surface_format_count != 0
-         && present_mode_count != 0;
+         && present_mode_count != 0
+         && features_vulkan_1_1.shaderDrawParameters
+         && features_vulkan_1_3.synchronization2
+         && features_vulkan_1_3.dynamicRendering
+         && features_dynamic_state.extendedDynamicState;
 }
 
 static void find_queue_families(DeviceContext* device_context, const SurfaceContext* surface_context) {
