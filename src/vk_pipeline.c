@@ -17,30 +17,26 @@ static VkShaderModuleCreateInfo build_shader_module_create_info(FileContent shad
 
 bool pipeline_create(PipelineContext* pipeline_context, const DeviceContext* device_context, const SwapchainContext* swapchain_context) {
 
-  FileContent vertex_shader = read_binary_file("build/shaders/shader.vert.spv");
-  FileContent fragment_shader = read_binary_file("build/shaders/shader.frag.spv");
+  FileContent shader = read_binary_file("build/shaders/shader.spv");
 
-  VkShaderModuleCreateInfo vertex_shader_module_create_info = build_shader_module_create_info(vertex_shader);
-  VkShaderModuleCreateInfo fragment_shader_module_create_info = build_shader_module_create_info(fragment_shader);
+  VkShaderModuleCreateInfo shader_module_create_info = build_shader_module_create_info(shader);
 
-  VkShaderModule vertex_shader_module;
-  VkShaderModule fragment_shader_module;
+  VkShaderModule shader_module;
 
-  VK_CHECK(vkCreateShaderModule(device_context->logical_device, &vertex_shader_module_create_info, NULL, &vertex_shader_module));
-  VK_CHECK(vkCreateShaderModule(device_context->logical_device, &fragment_shader_module_create_info, NULL, &fragment_shader_module));
+  VK_CHECK(vkCreateShaderModule(device_context->logical_device, &shader_module_create_info, NULL, &shader_module));
 
   VkPipelineShaderStageCreateInfo shader_stage_create_infos[] = {
     {
       .sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO,
       .stage = VK_SHADER_STAGE_VERTEX_BIT,
-      .module = vertex_shader_module,
-      .pName = "main",
+      .module = shader_module,
+      .pName = "vertMain",
     },
     {
       .sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO,
       .stage = VK_SHADER_STAGE_FRAGMENT_BIT,
-      .module = fragment_shader_module,
-      .pName = "main",
+      .module = shader_module,
+      .pName = "fragMain",
     } 
   };
 
@@ -138,11 +134,9 @@ bool pipeline_create(PipelineContext* pipeline_context, const DeviceContext* dev
 
   VK_CHECK(vkCreateGraphicsPipelines(device_context->logical_device, VK_NULL_HANDLE, 1, &graphics_pipeline_create_info, NULL, &pipeline_context->graphics_pipeline));
  
-  vkDestroyShaderModule(device_context->logical_device, fragment_shader_module, NULL);
-  vkDestroyShaderModule(device_context->logical_device, vertex_shader_module, NULL);
+  vkDestroyShaderModule(device_context->logical_device, shader_module, NULL);
 
-  free(fragment_shader.data);
-  free(vertex_shader.data);
+  free(shader.data);
   
   return true;
 }

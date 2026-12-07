@@ -1,7 +1,8 @@
 CC = gcc
 CFLAGS = -std=c17 -g -O2 -Wall -Wextra -pedantic
 LDFLAGS = -lglfw -lvulkan -ldl -lpthread
-GLSLC = glslc
+SLANGC = slangc
+SLANGFLAGS = -target spirv -profile spirv_1_4 -fvk-use-entrypoint-name
 
 BUILD = build
 TARGET = $(BUILD)/glass
@@ -23,8 +24,9 @@ SRC = src/main.c \
 OBJ = $(patsubst src/%.c,$(BUILD)/obj/%.o,$(SRC))
 DEP = $(OBJ:.o=.d)
 
-SHADER_SRC = $(wildcard shaders/*.vert shaders/*.frag)
-SHADER_SPV = $(patsubst shaders/%,$(BUILD)/shaders/%.spv,$(SHADER_SRC))
+SHADER_SRC = $(wildcard shaders/*.slang)
+SHADER_LIB = $(wildcard shaders/lib/*.slang)
+SHADER_SPV = $(patsubst shaders/%.slang,$(BUILD)/shaders/%.spv,$(SHADER_SRC))
 
 all: $(TARGET) shaders
 shaders: $(SHADER_SPV)
@@ -37,9 +39,9 @@ $(BUILD)/obj/%.o: src/%.c $(MAKEFILE_LIST) | $(BUILD)/obj
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -MMD -MP -c $< -o $@
 
-$(BUILD)/shaders/%.spv: shaders/% | $(BUILD)/shaders
+$(BUILD)/shaders/%.spv: shaders/%.slang $(SHADER_LIB)
 	@mkdir -p $(dir $@)
-	$(GLSLC) $< -o $@
+	$(SLANGC) $< $(SLANGFLAGS) -o $@
 
 $(BUILD) $(BUILD)/obj $(BUILD)/shaders:
 	mkdir -p $@

@@ -20,7 +20,6 @@
 
             nativeBuildInputs = with pkgs; [
               gcc
-              shaderc
               gnumake
 
               gdb
