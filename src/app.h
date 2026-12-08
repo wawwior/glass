@@ -2,13 +2,13 @@
 #define GLASS__APP_H
 
 #include "renderer.h"
+#include "vk_buffer.h"
 #include "window.h"
 #include "vk_instance.h"
 #include "vk_surface.h"
 #include "vk_device.h"
 #include "vk_swapchain.h"
 #include "vk_pipeline.h"
-#include "vk_framebuffer.h"
 #include "vk_commands.h"
 
 typedef struct App {
@@ -18,8 +18,8 @@ typedef struct App {
   DeviceContext device_context;
   SwapchainContext swapchain_context;
   PipelineContext pipeline_context;
-  FramebufferContext framebuffer_context;
   CommandsContext commands_context;
+  BufferContext buffer_context;
   RendererContext renderer_context;
 } App;
 

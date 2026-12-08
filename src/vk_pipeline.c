@@ -13,6 +13,10 @@ const VkDynamicState DYNAMIC_STATES[] = {
   VK_DYNAMIC_STATE_SCISSOR
 };
 
+extern const VkVertexInputBindingDescription VERTEX_BINDING_DESCRIPTION;
+extern const usize VERTEX_ATTRIBUTE_DESCRIPTION_COUNT;
+extern const VkVertexInputAttributeDescription VERTEX_ATTRIBUTE_DESCRIPTION;
+
 static VkShaderModuleCreateInfo build_shader_module_create_info(FileContent shader);
 
 bool pipeline_create(PipelineContext* pipeline_context, const DeviceContext* device_context, const SwapchainContext* swapchain_context) {
@@ -48,10 +52,10 @@ bool pipeline_create(PipelineContext* pipeline_context, const DeviceContext* dev
 
   VkPipelineVertexInputStateCreateInfo vertex_input_create_info = {
     .sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO,
-    .vertexBindingDescriptionCount = 0,
-    .pVertexBindingDescriptions = NULL,
-    .vertexAttributeDescriptionCount = 0,
-    .pVertexAttributeDescriptions = NULL, 
+    .vertexBindingDescriptionCount = 1,
+    .pVertexBindingDescriptions = &VERTEX_BINDING_DESCRIPTION,
+    .vertexAttributeDescriptionCount = VERTEX_ATTRIBUTE_DESCRIPTION_COUNT,
+    .pVertexAttributeDescriptions = &VERTEX_ATTRIBUTE_DESCRIPTION, 
   };
 
   VkPipelineInputAssemblyStateCreateInfo input_assembly_create_info = {

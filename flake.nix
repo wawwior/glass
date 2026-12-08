@@ -31,7 +31,7 @@
 
             buildInputs = with pkgs; [
               glfw
-              glm
+              cglm
 
               vulkan-headers
               vulkan-loader

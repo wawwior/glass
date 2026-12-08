@@ -1,6 +1,7 @@
 #ifndef GLASS__RENDERER_H
 #define GLASS__RENDERER_H
 
+#include "vk_buffer.h"
 #include "vk_commands.h"
 #include "vk_device.h"
 #include "vk_pipeline.h"
@@ -25,6 +26,6 @@ typedef struct RendererContext {
 
 bool renderer_create(RendererContext*, const DeviceContext*);
 void renderer_destroy(RendererContext*, const DeviceContext*);
-DrawResult renderer_draw_frame(RendererContext*, const CommandsContext*, const DeviceContext*, const PipelineContext*, const SwapchainContext*, const WindowContext*);
+DrawResult renderer_draw_frame(RendererContext*, const CommandsContext*, const DeviceContext*, const PipelineContext*, const SwapchainContext*, const WindowContext*, const BufferContext*);
 
 #endif

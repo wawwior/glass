@@ -37,6 +37,8 @@ bool app_init(App* app) {
   if (!pipeline_create(&app->pipeline_context, &app->device_context, &app->swapchain_context)) return false;
   puts("#commands_create()");
   if (!commands_create(&app->commands_context, &app->device_context)) return false;
+  puts("#buffer_create()");
+  if (!buffer_create(&app->buffer_context, &app->device_context)) return false;
   puts("#renderer_create()");
   if (!renderer_create(&app->renderer_context, &app->device_context)) return false;
 
@@ -48,7 +50,7 @@ void app_loop(App* app) {
 
     glfwPollEvents();
 
-    DrawResult result = renderer_draw_frame(&app->renderer_context, &app->commands_context, &app->device_context, &app->pipeline_context, &app->swapchain_context, &app->window_context);
+    DrawResult result = renderer_draw_frame(&app->renderer_context, &app->commands_context, &app->device_context, &app->pipeline_context, &app->swapchain_context, &app->window_context, &app->buffer_context);
 
     if (result == OUTDATED) {
 
@@ -72,6 +74,8 @@ void app_loop(App* app) {
 void app_cleanup(App* app) {
   puts("#renderer_destroy()");
   renderer_destroy(&app->renderer_context, &app->device_context);
+  puts("#buffer_destroy()");
+  buffer_destroy(&app->buffer_context, &app->device_context);
   puts("#commands_destroy()");
   commands_destroy(&app->commands_context, &app->device_context);
   puts("#pipeline_destroy()");

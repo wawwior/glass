@@ -6,10 +6,13 @@
 #include <vulkan/vulkan_core.h>
 
 #include "util/log.h"
+#include "vk_buffer.h"
 #include "vk_device.h"
 #include "vk_pipeline.h"
 #include "vk_swapchain.h"
 #include "window.h"
+
+extern const usize VERTICES_COUNT;
 
 static void transistion_image_layout(VkPipelineStageFlagBits2 src_stage, VkAccessFlagBits2 src_access_mask, VkPipelineStageFlagBits2 dst_stage, VkAccessFlagBits2 dst_access_mask, VkImageLayout old_layout, VkImageLayout new_layout, VkImage image, VkCommandBuffer command_buffer);
 
@@ -44,7 +47,7 @@ void renderer_destroy(RendererContext* renderer_context, const DeviceContext* de
   }
 }
 
-DrawResult renderer_draw_frame(RendererContext* renderer_context, const CommandsContext* command_context, const DeviceContext* device_context, const PipelineContext* pipeline_context, const SwapchainContext* swapchain_context, const WindowContext* window_context) {
+DrawResult renderer_draw_frame(RendererContext* renderer_context, const CommandsContext* command_context, const DeviceContext* device_context, const PipelineContext* pipeline_context, const SwapchainContext* swapchain_context, const WindowContext* window_context, const BufferContext* buffer_context) {
 
   vkWaitForFences(device_context->logical_device, 1, &renderer_context->in_flight_fences[renderer_context->current_frame], VK_TRUE, UINT64_MAX);
 
@@ -106,6 +109,8 @@ DrawResult renderer_draw_frame(RendererContext* renderer_context, const Commands
 
   vkCmdBindPipeline(command_context->command_buffers[renderer_context->current_frame], VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline_context->graphics_pipeline);
 
+  vkCmdBindVertexBuffers(command_context->command_buffers[renderer_context->current_frame], 0, 1, &buffer_context->vertex_buffer, (VkDeviceSize[]) {0});
+
   VkViewport viewport = {
     .x = 0.0f,
     .y = 0.0f,
@@ -124,7 +129,7 @@ DrawResult renderer_draw_frame(RendererContext* renderer_context, const Commands
 
   vkCmdSetScissor(command_context->command_buffers[renderer_context->current_frame], 0, 1, &scissor);
 
-  vkCmdDraw(command_context->command_buffers[renderer_context->current_frame], 3, 1, 0, 0);
+  vkCmdDraw(command_context->command_buffers[renderer_context->current_frame], VERTICES_COUNT, 1, 0, 0);
 
   vkCmdEndRendering(command_context->command_buffers[renderer_context->current_frame]);
 

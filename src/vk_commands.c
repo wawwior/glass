@@ -31,7 +31,9 @@ bool commands_create(CommandsContext* commands_context, const DeviceContext* dev
 
 void commands_destroy(CommandsContext* command_context, const DeviceContext* device_context) {
   if (command_context->command_buffers != NULL) {
+    vkFreeCommandBuffers(device_context->logical_device, command_context->command_pool, MAX_FRAMES_IN_FLIGHT, command_context->command_buffers);
     free(command_context->command_buffers);
+    command_context->command_buffers = NULL;
   }
   if (command_context->command_pool != VK_NULL_HANDLE) {
     vkDestroyCommandPool(device_context->logical_device, command_context->command_pool, NULL);
