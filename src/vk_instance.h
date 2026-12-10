@@ -10,6 +10,10 @@ typedef struct instance_create_info {
   const usize max_extensions;
   const usize validation_layer_count;
   const cstr* validation_layers;
+  const cstr application_name;
+  const u32 application_version;
+  const cstr engine_name;
+  const u32 engine_version;
 } InstanceCreateInfo;
 
 typedef struct instance_context {

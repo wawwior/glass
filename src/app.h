@@ -10,8 +10,25 @@
 #include "vk_swapchain.h"
 #include "vk_pipeline.h"
 #include "vk_commands.h"
+#include <vulkan/vulkan_core.h>
 
-typedef struct App {
+typedef struct app_config {
+  const str window_title;
+  const u32 window_width;
+  const u32 window_height;
+  const bool window_resizable;
+
+  const str app_name;
+  const u32 app_version;
+
+  const usize max_frames_in_flight;
+
+  const VkPresentModeKHR preferred_present_mode;
+} AppConfig;
+
+typedef struct app {
+  AppConfig* config;
+  
   WindowContext window_context;
   InstanceContext instance_context;
   SurfaceContext surface_context;
@@ -22,6 +39,8 @@ typedef struct App {
   BufferContext buffer_context;
   RendererContext renderer_context;
 } App;
+
+App app_create(AppConfig*);
 
 bool app_run(App*);
 bool app_init(App*);

@@ -59,10 +59,10 @@ bool instance_create(InstanceContext* context, const InstanceCreateInfo* create_
 
   VkApplicationInfo application_info = {
     .sType = VK_STRUCTURE_TYPE_APPLICATION_INFO,
-    .pApplicationName = "Hello Triangle",
-    .applicationVersion = VK_MAKE_VERSION(0, 1, 0),
-    .pEngineName = "No Engine",
-    .engineVersion = VK_MAKE_VERSION(1, 0, 0),
+    .pApplicationName = create_info->application_name,
+    .applicationVersion = create_info->application_version,
+    .pEngineName = create_info->engine_name,
+    .engineVersion = create_info->engine_version,
     .apiVersion = VK_API_VERSION_1_3,
   };
 

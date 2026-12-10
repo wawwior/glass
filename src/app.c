@@ -29,6 +29,13 @@ const Vertex VERTICES[] = {
   },
 };
 
+App app_create(AppConfig* config) {
+  App app = {
+    .config = config
+  };
+  return app;
+}
+
 bool app_run(App* app) {
   if (!app_init(app)) {
     app_cleanup(app);
@@ -42,10 +49,10 @@ bool app_run(App* app) {
 bool app_init(App* app) {
 
   WindowCreateInfo window_create_info = {
-    .title = "Vulkan",
-    .width = 800,
-    .height = 600,
-    .resizable = false,
+    .title = app->config->window_title,
+    .width = app->config->window_width,
+    .height = app->config->window_height,
+    .resizable = app->config->window_resizable,
   };
   
   if (!window_create(&app->window_context, &window_create_info)) return false;
@@ -54,6 +61,10 @@ bool app_init(App* app) {
     .max_extensions = 16,
     .validation_layer_count = 1,
     .validation_layers = (cstr[]) { "VK_LAYER_KHRONOS_validation" },
+    .application_name = app->config->app_name,
+    .application_version = app->config->app_version,
+    .engine_name = "Glass",
+    .engine_version = VK_MAKE_VERSION(1, 0, 0),
   };
   
   if (!instance_create(&app->instance_context, &instance_create_info)) return false;
@@ -76,7 +87,7 @@ bool app_init(App* app) {
     .device_context = &app->device_context,
     .surface_context = &app->surface_context,
     .window_context = &app->window_context,
-    .preferred_present_mode = VK_PRESENT_MODE_MAILBOX_KHR,
+    .preferred_present_mode = app->config->preferred_present_mode,
   };
   
   if (!swapchain_create(&app->swapchain_context, &swapchain_create_info)) return false;
@@ -90,7 +101,7 @@ bool app_init(App* app) {
 
   CommandsCreateInfo commands_create_info = {
     .device_context = &app->device_context,
-    .max_frames_in_flight = MAX_FRAMES_IN_FLIGHT,
+    .max_frames_in_flight = app->config->max_frames_in_flight,
   };
 
   if (!commands_create(&app->commands_context, &commands_create_info)) return false;
@@ -105,7 +116,7 @@ bool app_init(App* app) {
 
   RendererCreateInfo renderer_create_info = {
     .device_context = &app->device_context,
-    .max_frames_in_flight = MAX_FRAMES_IN_FLIGHT,
+    .max_frames_in_flight = app->config->max_frames_in_flight,
   };
 
   if (!renderer_create(&app->renderer_context, &renderer_create_info)) return false;
@@ -114,6 +125,7 @@ bool app_init(App* app) {
 }
 
 void app_loop(App* app) {
+
   while (!glfwWindowShouldClose(app->window_context.window)) {
 
     glfwPollEvents();
@@ -125,7 +137,7 @@ void app_loop(App* app) {
       .pipeline_context = &app->pipeline_context,
       .swapchain_context = &app->swapchain_context,
       .window_context = &app->window_context,
-      .max_frames_in_flight = MAX_FRAMES_IN_FLIGHT,
+      .max_frames_in_flight = app->config->max_frames_in_flight,
       .vertices_count = VERTICES_COUNT,
     };
 
@@ -147,7 +159,7 @@ void app_loop(App* app) {
         .device_context = &app->device_context,
         .surface_context = &app->surface_context,
         .window_context = &app->window_context,
-        .preferred_present_mode = VK_PRESENT_MODE_MAILBOX_KHR,
+        .preferred_present_mode = app->config->preferred_present_mode,
       };
 
       swapchain_create(&app->swapchain_context, &swapchain_create_info);
@@ -157,9 +169,9 @@ void app_loop(App* app) {
 }
 
 void app_cleanup(App* app) {
-  renderer_destroy(&app->renderer_context, &app->device_context, MAX_FRAMES_IN_FLIGHT);
+  renderer_destroy(&app->renderer_context, &app->device_context, app->config->max_frames_in_flight);
   buffer_destroy(&app->buffer_context, &app->device_context);
-  commands_destroy(&app->commands_context, &app->device_context, MAX_FRAMES_IN_FLIGHT);
+  commands_destroy(&app->commands_context, &app->device_context, app->config->max_frames_in_flight);
   pipeline_destroy(&app->pipeline_context, &app->device_context);
   swapchain_destroy(&app->swapchain_context, &app->device_context);
   device_destroy(&app->device_context);
