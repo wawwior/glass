@@ -7,27 +7,27 @@
 #include "util/log.h"
 
 static VkSurfaceFormatKHR choose_surface_format(const VkSurfaceFormatKHR* surface_formats, u32 surface_format_count);
-static VkPresentModeKHR choose_present_mode(const VkPresentModeKHR* present_modes, u32 present_mode_count);
+static VkPresentModeKHR choose_present_mode(const VkPresentModeKHR* present_modes, const VkPresentModeKHR preferred, u32 present_mode_count);
 static VkExtent2D choose_extent(VkSurfaceCapabilitiesKHR surface_capabilities, const WindowContext* window_context);
 
-bool swapchain_create(SwapchainContext* swapchain_context, const DeviceContext* device_context, const SurfaceContext* surface_context, const WindowContext* window_context)  {
+bool swapchain_create(SwapchainContext* swapchain_context, const SwapchainCreateInfo* create_info)  {
 
   VkSurfaceCapabilitiesKHR surface_capabilities;
-  vkGetPhysicalDeviceSurfaceCapabilitiesKHR(device_context->physical_device, surface_context->surface, &surface_capabilities);
+  vkGetPhysicalDeviceSurfaceCapabilitiesKHR(create_info->device_context->physical_device, create_info->surface_context->surface, &surface_capabilities);
 
   u32 surface_format_count;
-  vkGetPhysicalDeviceSurfaceFormatsKHR(device_context->physical_device, surface_context->surface, &surface_format_count, NULL);
+  vkGetPhysicalDeviceSurfaceFormatsKHR(create_info->device_context->physical_device, create_info->surface_context->surface, &surface_format_count, NULL);
   VkSurfaceFormatKHR surface_formats[surface_format_count];
-  vkGetPhysicalDeviceSurfaceFormatsKHR(device_context->physical_device, surface_context->surface, &surface_format_count, surface_formats);
+  vkGetPhysicalDeviceSurfaceFormatsKHR(create_info->device_context->physical_device, create_info->surface_context->surface, &surface_format_count, surface_formats);
   swapchain_context->surface_format = choose_surface_format(surface_formats, surface_format_count);
 
   u32 present_mode_count;
-  vkGetPhysicalDeviceSurfacePresentModesKHR(device_context->physical_device, surface_context->surface, &present_mode_count, NULL);
+  vkGetPhysicalDeviceSurfacePresentModesKHR(create_info->device_context->physical_device, create_info->surface_context->surface, &present_mode_count, NULL);
   VkPresentModeKHR present_modes[present_mode_count];
-  vkGetPhysicalDeviceSurfacePresentModesKHR(device_context->physical_device, surface_context->surface, &present_mode_count, present_modes);
-  VkPresentModeKHR present_mode = choose_present_mode(present_modes, present_mode_count);
+  vkGetPhysicalDeviceSurfacePresentModesKHR(create_info->device_context->physical_device, create_info->surface_context->surface, &present_mode_count, present_modes);
+  VkPresentModeKHR present_mode = choose_present_mode(present_modes, create_info->preferred_present_mode, present_mode_count);
 
-  swapchain_context->extent = choose_extent(surface_capabilities, window_context);
+  swapchain_context->extent = choose_extent(surface_capabilities, create_info->window_context);
 
   swapchain_context->image_count = surface_capabilities.minImageCount + 1;
 
@@ -35,7 +35,7 @@ bool swapchain_create(SwapchainContext* swapchain_context, const DeviceContext* 
 
   VkSwapchainCreateInfoKHR swapchain_create_info = {
     .sType = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR,
-    .surface = surface_context->surface,
+    .surface = create_info->surface_context->surface,
     .minImageCount = swapchain_context->image_count,
     .imageFormat = swapchain_context->surface_format.format,
     .imageColorSpace = swapchain_context->surface_format.colorSpace,
@@ -49,19 +49,19 @@ bool swapchain_create(SwapchainContext* swapchain_context, const DeviceContext* 
     .oldSwapchain = VK_NULL_HANDLE,
   };
 
-  if (device_context->queue_family_indices.graphics_family != device_context->queue_family_indices.present_family) {
+  if (create_info->device_context->queue_family_indices.graphics_family != create_info->device_context->queue_family_indices.present_family) {
     swapchain_create_info.imageSharingMode = VK_SHARING_MODE_CONCURRENT;
     swapchain_create_info.queueFamilyIndexCount = 2;
-    swapchain_create_info.pQueueFamilyIndices = (u32[]) { device_context->queue_family_indices.graphics_family, device_context->queue_family_indices.present_family };
+    swapchain_create_info.pQueueFamilyIndices = (u32[]) { create_info->device_context->queue_family_indices.graphics_family, create_info->device_context->queue_family_indices.present_family };
   } else {
     swapchain_create_info.imageSharingMode = VK_SHARING_MODE_EXCLUSIVE;
   }
 
-  VK_CHECK(vkCreateSwapchainKHR(device_context->logical_device, &swapchain_create_info, NULL, &swapchain_context->swapchain));
+  VK_CHECK(vkCreateSwapchainKHR(create_info->device_context->logical_device, &swapchain_create_info, NULL, &swapchain_context->swapchain));
 
-  vkGetSwapchainImagesKHR(device_context->logical_device, swapchain_context->swapchain, &swapchain_context->image_count, NULL);
+  vkGetSwapchainImagesKHR(create_info->device_context->logical_device, swapchain_context->swapchain, &swapchain_context->image_count, NULL);
   MALLOC_CHECK(swapchain_context->images = calloc(swapchain_context->image_count, sizeof(VkImage)));
-  vkGetSwapchainImagesKHR(device_context->logical_device, swapchain_context->swapchain, &swapchain_context->image_count, swapchain_context->images);
+  vkGetSwapchainImagesKHR(create_info->device_context->logical_device, swapchain_context->swapchain, &swapchain_context->image_count, swapchain_context->images);
 
   MALLOC_CHECK(swapchain_context->image_views = calloc(swapchain_context->image_count, sizeof(VkImageView)));
 
@@ -87,7 +87,7 @@ bool swapchain_create(SwapchainContext* swapchain_context, const DeviceContext* 
       },
     };
 
-    VK_CHECK(vkCreateImageView(device_context->logical_device, &image_view_create_info, NULL, &swapchain_context->image_views[i]));
+    VK_CHECK(vkCreateImageView(create_info->device_context->logical_device, &image_view_create_info, NULL, &swapchain_context->image_views[i]));
     
   }
 
@@ -96,7 +96,7 @@ bool swapchain_create(SwapchainContext* swapchain_context, const DeviceContext* 
   };
 
   MALLOC_CHECK(swapchain_context->render_finished_semaphores = calloc(swapchain_context->image_count, sizeof(VkSemaphore)));
-  for (u32 i = 0; i < swapchain_context->image_count; i++) VK_CHECK(vkCreateSemaphore(device_context->logical_device, &semaphore_create_info, NULL, &swapchain_context->render_finished_semaphores[i]));
+  for (u32 i = 0; i < swapchain_context->image_count; i++) VK_CHECK(vkCreateSemaphore(create_info->device_context->logical_device, &semaphore_create_info, NULL, &swapchain_context->render_finished_semaphores[i]));
 
   return true;
 }
@@ -139,9 +139,9 @@ static VkSurfaceFormatKHR choose_surface_format(const VkSurfaceFormatKHR* surfac
   return surface_formats[0];
 }
 
-static VkPresentModeKHR choose_present_mode(const VkPresentModeKHR* present_modes, u32 present_mode_count) {
+static VkPresentModeKHR choose_present_mode(const VkPresentModeKHR* present_modes, const VkPresentModeKHR preferred, u32 present_mode_count) {
   for (u32 i = 0; i < present_mode_count; i++) {
-    if (present_modes[i] == VK_PRESENT_MODE_MAILBOX_KHR) return present_modes[i];
+    if (present_modes[i] == preferred) return present_modes[i];
   }
   return VK_PRESENT_MODE_FIFO_KHR;
 }

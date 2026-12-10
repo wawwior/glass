@@ -4,8 +4,8 @@
 #include <GLFW/glfw3.h>
 #include <vulkan/vulkan_core.h>
 
-bool surface_create(SurfaceContext* surface_context, const WindowContext* window_context, const InstanceContext* instance_context) {
-  VK_CHECK(glfwCreateWindowSurface(instance_context->instance, window_context->window, NULL, &surface_context->surface));
+bool surface_create(SurfaceContext* surface_context, const SurfaceCreateInfo* create_info) {
+  VK_CHECK(glfwCreateWindowSurface(create_info->instance_context->instance, create_info->window_context->window, NULL, &surface_context->surface));
   return true;
 }
 

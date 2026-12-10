@@ -8,13 +8,6 @@
 #include "util/log.h"
 #include "vk_support.h"
 
-enum {
-  MAX_EXTENSIONS = 16,
-};
-
-static const usize VALIDATION_LAYER_COUNT = 1;
-static cstr VALIDATION_LAYERS[] = { "VK_LAYER_KHRONOS_validation" };
-
 bool debug_messenger_create(InstanceContext*);
 void debug_messenger_destroy(InstanceContext*); 
 
@@ -25,9 +18,9 @@ static VKAPI_ATTR VkBool32 VKAPI_CALL debug_callback(
   void* user_data
 );
 
-bool instance_create(InstanceContext* context) {
+bool instance_create(InstanceContext* context, const InstanceCreateInfo* create_info) {
 
-  cstr extensions[MAX_EXTENSIONS];
+  cstr extensions[create_info->max_extensions];
   u32 extension_count = 0;
 
   context->instance = VK_NULL_HANDLE;
@@ -38,9 +31,9 @@ bool instance_create(InstanceContext* context) {
   context->validation_enabled = false;
 
 #ifndef NDEBUG
-  if (vk_has_instance_layers(VALIDATION_LAYERS, VALIDATION_LAYER_COUNT)) {
-    context->layers = VALIDATION_LAYERS;
-    context->layer_count = VALIDATION_LAYER_COUNT;
+  if (vk_has_instance_layers(create_info->validation_layers, create_info->validation_layer_count)) {
+    context->layers = create_info->validation_layers;
+    context->layer_count = create_info->validation_layer_count;
     extensions[extension_count++] = VK_EXT_DEBUG_UTILS_EXTENSION_NAME;
     context->validation_enabled = true;
   } else {
@@ -54,7 +47,7 @@ bool instance_create(InstanceContext* context) {
     fprintf(stderr, "GLFW: Vulkan not supported\n");
     return false;
   }
-  if (extension_count + glfw_count > MAX_EXTENSIONS) {
+  if (extension_count + glfw_count > create_info->max_extensions) {
     fprintf(stderr, "Too many instance extensions\n");
     return false;
   }

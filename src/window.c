@@ -2,20 +2,16 @@
 
 #include <GLFW/glfw3.h>
 
-const char* WIN_TITLE = "Vulkan";
-const u32 WIN_WIDTH = 800;
-const u32 WIN_HEIGHT = 600;
-
 static void framebuffer_resize_callback(GLFWwindow*, int width, int height);
 
-bool window_create(WindowContext* context) {
+bool window_create(WindowContext* context, const WindowCreateInfo* create_info) {
 
   glfwInit();
 
   glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
-  glfwWindowHint(GLFW_RESIZABLE, GLFW_FALSE);
+  glfwWindowHint(GLFW_RESIZABLE, create_info->resizable);
 
-  context->window = glfwCreateWindow(WIN_WIDTH, WIN_HEIGHT, WIN_TITLE, NULL, NULL);
+  context->window = glfwCreateWindow(create_info->width, create_info->height, create_info->title, NULL, NULL);
 
   glfwSetWindowUserPointer(context->window, context);
   glfwGetFramebufferSize(context->window, &context->framebuffer_width, &context->framebuffer_height);

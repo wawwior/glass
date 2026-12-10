@@ -8,8 +8,8 @@
 #include "vertex.h"
 #include "util/log.h"
 
-const usize VERTICES_COUNT = 3;
-const Vertex VERTICES[] = {
+const usize VERTICE_COUNT = 3;
+const Vertex VERTICS[] = {
   {
     .pos = {0.0f, -0.5f},
     .color = {1.0f, 0.0f, 0.0f}
@@ -26,37 +26,37 @@ const Vertex VERTICES[] = {
 
 static u32 find_memory_type(VkPhysicalDevice device, u32 type_mask, VkMemoryPropertyFlags property_flags);
 
-bool buffer_create(BufferContext* buffer_context, const DeviceContext* device_context) {
+bool buffer_create(BufferContext* context, const BufferCreateInfo* create_info) {
 
   VkBufferCreateInfo buffer_create_info = {
     .sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO,
-    .size = sizeof(VERTICES),
+    .size = create_info->vertices_count * sizeof(Vertex),
     .usage = VK_BUFFER_USAGE_VERTEX_BUFFER_BIT,
     .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
   };
 
-  VK_CHECK(vkCreateBuffer(device_context->logical_device, &buffer_create_info, NULL, &buffer_context->vertex_buffer));
+  VK_CHECK(vkCreateBuffer(create_info->device_context->logical_device, &buffer_create_info, NULL, &context->vertex_buffer));
 
   VkMemoryRequirements memory_requirements;
 
-  vkGetBufferMemoryRequirements(device_context->logical_device, buffer_context->vertex_buffer, &memory_requirements);
+  vkGetBufferMemoryRequirements(create_info->device_context->logical_device, context->vertex_buffer, &memory_requirements);
 
   VkMemoryAllocateInfo memory_allocate_info = {
     .sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO,
     .allocationSize = memory_requirements.size,
-    .memoryTypeIndex = find_memory_type(device_context->physical_device, memory_requirements.memoryTypeBits, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT),
+    .memoryTypeIndex = find_memory_type(create_info->device_context->physical_device, memory_requirements.memoryTypeBits, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT),
   };
 
-  VK_CHECK(vkAllocateMemory(device_context->logical_device, &memory_allocate_info, NULL, &buffer_context->vertex_buffer_memory));
-  VK_CHECK(vkBindBufferMemory(device_context->logical_device, buffer_context->vertex_buffer, buffer_context->vertex_buffer_memory, 0));
+  VK_CHECK(vkAllocateMemory(create_info->device_context->logical_device, &memory_allocate_info, NULL, &context->vertex_buffer_memory));
+  VK_CHECK(vkBindBufferMemory(create_info->device_context->logical_device, context->vertex_buffer, context->vertex_buffer_memory, 0));
 
   void* data;
 
-  VK_CHECK(vkMapMemory(device_context->logical_device, buffer_context->vertex_buffer_memory, 0, buffer_create_info.size, 0, &data));
+  VK_CHECK(vkMapMemory(create_info->device_context->logical_device, context->vertex_buffer_memory, 0, buffer_create_info.size, 0, &data));
 
-  memcpy(data, VERTICES, sizeof(VERTICES));
+  memcpy(data, create_info->vertices, create_info->vertices_count * sizeof(Vertex));
 
-  vkUnmapMemory(device_context->logical_device, buffer_context->vertex_buffer_memory);
+  vkUnmapMemory(create_info->device_context->logical_device, context->vertex_buffer_memory);
   
   return true;
 }

@@ -1,46 +1,114 @@
 #include "app.h"
 #include "renderer.h"
+#include "vk_buffer.h"
 #include "vk_commands.h"
+#include "vk_device.h"
+#include "vk_instance.h"
 #include "vk_pipeline.h"
+#include "vk_surface.h"
 #include "vk_swapchain.h"
 #include "window.h"
 #include <GLFW/glfw3.h>
-#include <stdio.h>
 #include <vulkan/vulkan_core.h>
 
+const usize MAX_FRAMES_IN_FLIGHT = 2;
+
+const usize VERTICES_COUNT = 3;
+const Vertex VERTICES[] = {
+  {
+    .pos = {0.0f, -0.5f},
+    .color = {1.0f, 0.0f, 0.0f}
+  },
+  {
+    .pos = {0.5f, 0.5f},
+    .color = {0.0f, 1.0f, 0.0f}
+  },
+  {
+    .pos = {-0.5f, 0.5f},
+    .color = {0.0f, 0.0f, 1.0f}
+  },
+};
+
 bool app_run(App* app) {
-  puts("#app_init()");
   if (!app_init(app)) {
     app_cleanup(app);
     return false;
   };
-  puts("#app_loop()");
   app_loop(app);
-  puts("#app_cleanup()");
   app_cleanup(app);
   return true;
 }
 
 bool app_init(App* app) {
 
-  puts("#window_create()");
-  if (!window_create(&app->window_context)) return false;
-  puts("#instance_create()");
-  if (!instance_create(&app->instance_context)) return false;
-  puts("#surface_create()");
-  if (!surface_create(&app->surface_context, &app->window_context, &app->instance_context)) return false;
-  puts("#device_create()");
-  if (!device_create(&app->device_context, &app->instance_context, &app->surface_context)) return false;
-  puts("#swapchain_create()");
-  if (!swapchain_create(&app->swapchain_context, &app->device_context, &app->surface_context, &app->window_context)) return false;
-  puts("#pipeline_create()");
-  if (!pipeline_create(&app->pipeline_context, &app->device_context, &app->swapchain_context)) return false;
-  puts("#commands_create()");
-  if (!commands_create(&app->commands_context, &app->device_context)) return false;
-  puts("#buffer_create()");
-  if (!buffer_create(&app->buffer_context, &app->device_context)) return false;
-  puts("#renderer_create()");
-  if (!renderer_create(&app->renderer_context, &app->device_context)) return false;
+  WindowCreateInfo window_create_info = {
+    .title = "Vulkan",
+    .width = 800,
+    .height = 600,
+    .resizable = false,
+  };
+  
+  if (!window_create(&app->window_context, &window_create_info)) return false;
+
+  InstanceCreateInfo instance_create_info = {
+    .max_extensions = 16,
+    .validation_layer_count = 1,
+    .validation_layers = (cstr[]) { "VK_LAYER_KHRONOS_validation" },
+  };
+  
+  if (!instance_create(&app->instance_context, &instance_create_info)) return false;
+
+  SurfaceCreateInfo surface_create_info = {
+    .window_context = &app->window_context,
+    .instance_context = &app->instance_context,
+  };
+ 
+  if (!surface_create(&app->surface_context, &surface_create_info)) return false;
+
+  DeviceCreateInfo device_create_info = {
+    .instance_context = &app->instance_context,
+    .surface_context = &app->surface_context,
+  };
+  
+  if (!device_create(&app->device_context, &device_create_info)) return false;
+
+  SwapchainCreateInfo swapchain_create_info = {
+    .device_context = &app->device_context,
+    .surface_context = &app->surface_context,
+    .window_context = &app->window_context,
+    .preferred_present_mode = VK_PRESENT_MODE_MAILBOX_KHR,
+  };
+  
+  if (!swapchain_create(&app->swapchain_context, &swapchain_create_info)) return false;
+
+  PipelineCreateInfo pipeline_create_info = {
+    .device_context = &app->device_context,
+    .swapchain_context = &app->swapchain_context,
+  };
+
+  if (!pipeline_create(&app->pipeline_context, &pipeline_create_info)) return false;
+
+  CommandsCreateInfo commands_create_info = {
+    .device_context = &app->device_context,
+    .max_frames_in_flight = MAX_FRAMES_IN_FLIGHT,
+  };
+
+  if (!commands_create(&app->commands_context, &commands_create_info)) return false;
+
+  BufferCreateInfo buffer_create_info = {
+    .device_context = &app->device_context,
+    .vertices_count = VERTICES_COUNT,
+    .vertices = VERTICES,
+  };
+  
+  if (!buffer_create(&app->buffer_context, &buffer_create_info)) return false;
+
+  RendererCreateInfo renderer_create_info = {
+    .device_context = &app->device_context,
+    .max_frames_in_flight = MAX_FRAMES_IN_FLIGHT,
+  };
+
+  if (!renderer_create(&app->renderer_context, &renderer_create_info)) return false;
 
   return true;
 }
@@ -50,7 +118,18 @@ void app_loop(App* app) {
 
     glfwPollEvents();
 
-    DrawResult result = renderer_draw_frame(&app->renderer_context, &app->commands_context, &app->device_context, &app->pipeline_context, &app->swapchain_context, &app->window_context, &app->buffer_context);
+    RendererDrawInfo draw_info = {
+      .buffer_context = &app->buffer_context,
+      .command_context = &app->commands_context,
+      .device_context = &app->device_context,
+      .pipeline_context = &app->pipeline_context,
+      .swapchain_context = &app->swapchain_context,
+      .window_context = &app->window_context,
+      .max_frames_in_flight = MAX_FRAMES_IN_FLIGHT,
+      .vertices_count = VERTICES_COUNT,
+    };
+
+    DrawResult result = renderer_draw_frame(&app->renderer_context, &draw_info);
 
     if (result == OUTDATED) {
 
@@ -62,32 +141,29 @@ void app_loop(App* app) {
       
       vkDeviceWaitIdle(app->device_context.logical_device);
 
-      puts("#swapchain_destroy()");
       swapchain_destroy(&app->swapchain_context, &app->device_context);
-      puts("#swapchain_create()");
-      swapchain_create(&app->swapchain_context, &app->device_context, &app->surface_context, &app->window_context);
+
+      SwapchainCreateInfo swapchain_create_info = {
+        .device_context = &app->device_context,
+        .surface_context = &app->surface_context,
+        .window_context = &app->window_context,
+        .preferred_present_mode = VK_PRESENT_MODE_MAILBOX_KHR,
+      };
+
+      swapchain_create(&app->swapchain_context, &swapchain_create_info);
     }
   }
   vkDeviceWaitIdle(app->device_context.logical_device);
 }
 
 void app_cleanup(App* app) {
-  puts("#renderer_destroy()");
-  renderer_destroy(&app->renderer_context, &app->device_context);
-  puts("#buffer_destroy()");
+  renderer_destroy(&app->renderer_context, &app->device_context, MAX_FRAMES_IN_FLIGHT);
   buffer_destroy(&app->buffer_context, &app->device_context);
-  puts("#commands_destroy()");
-  commands_destroy(&app->commands_context, &app->device_context);
-  puts("#pipeline_destroy()");
+  commands_destroy(&app->commands_context, &app->device_context, MAX_FRAMES_IN_FLIGHT);
   pipeline_destroy(&app->pipeline_context, &app->device_context);
-  puts("#swapchain_destroy()");
   swapchain_destroy(&app->swapchain_context, &app->device_context);
-  puts("#device_destroy()");
   device_destroy(&app->device_context);
-  puts("#surface_destroy()");
   surface_destroy(&app->surface_context, &app->instance_context);
-  puts("#instance_destroy()");
   instance_destroy(&app->instance_context);
-  puts("#window_destroy()");
   window_destroy(&app->window_context);
 }

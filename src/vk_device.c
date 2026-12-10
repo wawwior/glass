@@ -16,12 +16,12 @@ static bool is_device_suitable(DeviceContext*, const SurfaceContext*);
 static void find_queue_families(DeviceContext*, const SurfaceContext*);
 static VkDeviceQueueCreateInfo build_device_queue_create_info(u32 family_index, const f32* priority);
 
-bool device_create(DeviceContext* device_context, const InstanceContext* instance_context, const SurfaceContext* surface_context) {
+bool device_create(DeviceContext* device_context, const DeviceCreateInfo* create_info) {
   device_context->physical_device = VK_NULL_HANDLE;
   device_context->logical_device = VK_NULL_HANDLE;
 
   u32 device_count = 0;
-  vkEnumeratePhysicalDevices(instance_context->instance, &device_count, NULL);
+  vkEnumeratePhysicalDevices(create_info->instance_context->instance, &device_count, NULL);
 
   if (device_count == 0) {
     fprintf(stderr, "Failed to find GPUs with Vulkan support!");
@@ -29,12 +29,12 @@ bool device_create(DeviceContext* device_context, const InstanceContext* instanc
   }
 
   VkPhysicalDevice devices[device_count];
-  vkEnumeratePhysicalDevices(instance_context->instance, &device_count, devices);
+  vkEnumeratePhysicalDevices(create_info->instance_context->instance, &device_count, devices);
 
   for (u32 i = 0; i < device_count; i++) {
     device_context->physical_device = devices[i];
-    find_queue_families(device_context, surface_context);
-    if (!is_device_suitable(device_context, surface_context)) {
+    find_queue_families(device_context, create_info->surface_context);
+    if (!is_device_suitable(device_context, create_info->surface_context)) {
       device_context->physical_device = VK_NULL_HANDLE;
       continue;
     } 

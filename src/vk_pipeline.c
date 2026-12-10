@@ -19,7 +19,7 @@ extern const VkVertexInputAttributeDescription VERTEX_ATTRIBUTE_DESCRIPTION;
 
 static VkShaderModuleCreateInfo build_shader_module_create_info(FileContent shader);
 
-bool pipeline_create(PipelineContext* pipeline_context, const DeviceContext* device_context, const SwapchainContext* swapchain_context) {
+bool pipeline_create(PipelineContext* pipeline_context, const PipelineCreateInfo* create_info) {
 
   FileContent shader = read_binary_file("build/shaders/shader.spv");
 
@@ -27,7 +27,7 @@ bool pipeline_create(PipelineContext* pipeline_context, const DeviceContext* dev
 
   VkShaderModule shader_module;
 
-  VK_CHECK(vkCreateShaderModule(device_context->logical_device, &shader_module_create_info, NULL, &shader_module));
+  VK_CHECK(vkCreateShaderModule(create_info->device_context->logical_device, &shader_module_create_info, NULL, &shader_module));
 
   VkPipelineShaderStageCreateInfo shader_stage_create_infos[] = {
     {
@@ -112,12 +112,12 @@ bool pipeline_create(PipelineContext* pipeline_context, const DeviceContext* dev
     .sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO,
   };
 
-  VK_CHECK(vkCreatePipelineLayout(device_context->logical_device, &pipeline_layout_create_info, NULL, &pipeline_context->layout));
+  VK_CHECK(vkCreatePipelineLayout(create_info->device_context->logical_device, &pipeline_layout_create_info, NULL, &pipeline_context->layout));
 
   VkPipelineRenderingCreateInfo pipeline_rendering_create_info = {
     .sType = VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO,
     .colorAttachmentCount = 1,
-    .pColorAttachmentFormats = &swapchain_context->surface_format.format
+    .pColorAttachmentFormats = &create_info->swapchain_context->surface_format.format
   };
 
   VkGraphicsPipelineCreateInfo graphics_pipeline_create_info = {
@@ -136,15 +136,14 @@ bool pipeline_create(PipelineContext* pipeline_context, const DeviceContext* dev
     .pNext = &pipeline_rendering_create_info,
   };
 
-  VK_CHECK(vkCreateGraphicsPipelines(device_context->logical_device, VK_NULL_HANDLE, 1, &graphics_pipeline_create_info, NULL, &pipeline_context->graphics_pipeline));
+  VK_CHECK(vkCreateGraphicsPipelines(create_info->device_context->logical_device, VK_NULL_HANDLE, 1, &graphics_pipeline_create_info, NULL, &pipeline_context->graphics_pipeline));
  
-  vkDestroyShaderModule(device_context->logical_device, shader_module, NULL);
+  vkDestroyShaderModule(create_info->device_context->logical_device, shader_module, NULL);
 
   free(shader.data);
   
   return true;
 }
-
 
 void pipeline_destroy(PipelineContext* pipeline_context, const DeviceContext* device_context) {
   if (pipeline_context->graphics_pipeline != VK_NULL_HANDLE) {

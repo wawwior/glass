@@ -32,6 +32,9 @@ SHADER_SPV = $(patsubst shaders/%.slang,$(BUILD)/shaders/%.spv,$(SHADER_SRC))
 all: $(TARGET) shaders
 shaders: $(SHADER_SPV)
 
+run: all
+	./$(TARGET)
+
 $(TARGET): $(OBJ) $(SHADER_SPV) | $(BUILD)
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -o $@ $(OBJ) $(LDFLAGS)

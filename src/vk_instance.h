@@ -6,7 +6,13 @@
 
 #include "util/types.h"
 
-typedef struct InstanceContext {
+typedef struct instance_create_info {
+  const usize max_extensions;
+  const usize validation_layer_count;
+  const cstr* validation_layers;
+} InstanceCreateInfo;
+
+typedef struct instance_context {
   VkInstance instance;
   bool validation_enabled;
 
@@ -16,7 +22,7 @@ typedef struct InstanceContext {
   VkDebugUtilsMessengerEXT debug_messenger;
 } InstanceContext;
 
-bool instance_create(InstanceContext*);
+bool instance_create(InstanceContext*, const InstanceCreateInfo*);
 void instance_destroy(InstanceContext*);
 
 #endif

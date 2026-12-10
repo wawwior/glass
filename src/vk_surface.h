@@ -7,11 +7,16 @@
 #include "window.h"
 #include "vk_instance.h"
 
+typedef struct surface_create_info {
+  const WindowContext* window_context;
+  const InstanceContext* instance_context; 
+} SurfaceCreateInfo;
+
 typedef struct SurfaceContext {
   VkSurfaceKHR surface;
 } SurfaceContext;
 
-bool surface_create(SurfaceContext*, const WindowContext*, const InstanceContext*);
+bool surface_create(SurfaceContext*, const SurfaceCreateInfo*);
 void surface_destroy(SurfaceContext*, const InstanceContext*);
 
 #endif

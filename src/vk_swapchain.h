@@ -4,6 +4,16 @@
 #include <stdbool.h>
 #include <vulkan/vulkan_core.h>
 #include "vk_device.h"
+#include "vk_surface.h"
+#include "window.h"
+
+typedef struct swapchain_create_info {
+  const DeviceContext* device_context;
+  const SurfaceContext* surface_context;
+  const WindowContext* window_context;
+
+  const VkPresentModeKHR preferred_present_mode;
+} SwapchainCreateInfo;
 
 typedef struct SwapchainContext {
   VkSwapchainKHR swapchain;
@@ -18,7 +28,7 @@ typedef struct SwapchainContext {
   VkSemaphore* render_finished_semaphores;
 } SwapchainContext;
 
-bool swapchain_create(SwapchainContext*, const DeviceContext*, const SurfaceContext*, const WindowContext*);
+bool swapchain_create(SwapchainContext*, const SwapchainCreateInfo*);
 void swapchain_destroy(SwapchainContext*, const DeviceContext*);
 
 #endif
