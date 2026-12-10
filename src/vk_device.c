@@ -17,6 +17,9 @@ static void find_queue_families(DeviceContext*, const SurfaceContext*);
 static VkDeviceQueueCreateInfo build_device_queue_create_info(u32 family_index, const f32* priority);
 
 bool device_create(DeviceContext* device_context, const DeviceCreateInfo* create_info) {
+
+  debugmsg("vk_device: initializing device");
+  
   device_context->physical_device = VK_NULL_HANDLE;
   device_context->logical_device = VK_NULL_HANDLE;
 
@@ -24,13 +27,14 @@ bool device_create(DeviceContext* device_context, const DeviceCreateInfo* create
   vkEnumeratePhysicalDevices(create_info->instance_context->instance, &device_count, NULL);
 
   if (device_count == 0) {
-    fprintf(stderr, "Failed to find GPUs with Vulkan support!");
+    errormsg("vk_device: failed to find gpu with vulkan support!");
     abort();
   }
 
   VkPhysicalDevice devices[device_count];
   vkEnumeratePhysicalDevices(create_info->instance_context->instance, &device_count, devices);
 
+  tracemsg("vk_device: scanning for suitable device:");
   for (u32 i = 0; i < device_count; i++) {
     device_context->physical_device = devices[i];
     find_queue_families(device_context, create_info->surface_context);
@@ -38,11 +42,14 @@ bool device_create(DeviceContext* device_context, const DeviceCreateInfo* create
       device_context->physical_device = VK_NULL_HANDLE;
       continue;
     } 
+    VkPhysicalDeviceProperties properties;
+    vkGetPhysicalDeviceProperties(devices[i], &properties);
+    logmsg("vk_device: found suitable device: %s, driver: %d", properties.deviceName, VK_VERSION_MAJOR(properties.driverVersion));
     break;
   }
 
   if (device_context->physical_device == VK_NULL_HANDLE) {
-    fprintf(stderr, "Failed to find a suitable GPU!");
+    errormsg("vk_device: failed to find a suitable gpu");
     abort();
   }
 
@@ -115,6 +122,8 @@ static bool is_device_suitable(DeviceContext* device_context, const SurfaceConte
 
   VkPhysicalDeviceProperties device_properties;
   vkGetPhysicalDeviceProperties(device_context->physical_device, &device_properties);
+
+  tracemsg("\t%s", device_properties.deviceName);
 
   u32 surface_format_count;
   vkGetPhysicalDeviceSurfaceFormatsKHR(device_context->physical_device, surface_context->surface, &surface_format_count, NULL);

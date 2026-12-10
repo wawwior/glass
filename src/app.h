@@ -23,7 +23,7 @@ typedef struct app_config {
 
   const usize max_frames_in_flight;
 
-  const VkPresentModeKHR preferred_present_mode;
+  const VkPresentModeKHR prefered_present_mode;
 } AppConfig;
 
 typedef struct app {

@@ -20,6 +20,8 @@ static VKAPI_ATTR VkBool32 VKAPI_CALL debug_callback(
 
 bool instance_create(InstanceContext* context, const InstanceCreateInfo* create_info) {
 
+  logmsg("vk_instance: creating vulkan instance, app: \"%s\", engine: \"%s\", max_extensions: %d", create_info->application_name, create_info->engine_name, create_info->max_extensions);
+  
   cstr extensions[create_info->max_extensions];
   u32 extension_count = 0;
 
@@ -32,26 +34,34 @@ bool instance_create(InstanceContext* context, const InstanceCreateInfo* create_
 
 #ifndef NDEBUG
   if (vk_has_instance_layers(create_info->validation_layers, create_info->validation_layer_count)) {
+    debugmsg("vk_instance: setting up validation layers:");
+    for (usize i = 0; i < create_info->validation_layer_count; i++) {
+      debugmsg("\t%s", create_info->validation_layers[i]);
+    }
     context->layers = create_info->validation_layers;
     context->layer_count = create_info->validation_layer_count;
     extensions[extension_count++] = VK_EXT_DEBUG_UTILS_EXTENSION_NAME;
     context->validation_enabled = true;
   } else {
-    fprintf(stderr, "Validation requested but unavailable; continuing without.\n");
+    warnmsg("vk_instance: validation requested but unavailable; continuing without.");
   }
 #endif
 
   u32 glfw_count;
   cstr *glfw_extensions = glfwGetRequiredInstanceExtensions(&glfw_count);
   if (!glfw_extensions) {
-    fprintf(stderr, "GLFW: Vulkan not supported\n");
+    errormsg("vk_instance: glfw: vulkan not supported");
     return false;
   }
   if (extension_count + glfw_count > create_info->max_extensions) {
-    fprintf(stderr, "Too many instance extensions\n");
+    errormsg("vk_instance: too many instance extensions");
     return false;
   }
-  for (u32 i = 0; i < glfw_count; i++) extensions[extension_count++] = glfw_extensions[i];
+  tracemsg("vk_instance: adding glfw extensions:");
+  for (u32 i = 0; i < glfw_count; i++) {
+    extensions[extension_count++] = glfw_extensions[i];
+    tracemsg("\t%s", glfw_extensions[i]);
+  };
   
   if (!vk_has_instance_extensions(extensions, extension_count)) {
     return false;
@@ -139,7 +149,8 @@ static VKAPI_ATTR VkBool32 VKAPI_CALL debug_callback(
 ) {
     (void)message_type;
     (void)user_data;
-    cstr tag = (message_severity & VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT) ? "ERROR" : "WARN";
-    fprintf(stderr, "[vulkan %s] %s\n", tag, callback_data->pMessage);
+    if (message_severity & VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT) errormsg("[vulkan]> %s\n", callback_data->pMessage);
+    else warnmsg("[vulkan]> %s\n", callback_data->pMessage);
+    
     return VK_FALSE;
   }

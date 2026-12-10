@@ -4,9 +4,10 @@
 
 #include "vk_device.h"
 #include "util/log.h"
-#include "renderer.h"
 
 bool commands_create(CommandsContext* commands_context, const CommandsCreateInfo* create_info) {
+
+  debugmsg("vk_commands: setting up commands, max_frames_in_flight: %d", create_info->max_frames_in_flight);
 
   VkCommandPoolCreateInfo command_pool_create_info = {
     .sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO,

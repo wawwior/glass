@@ -57,6 +57,8 @@ bool buffer_create(BufferContext* context, const BufferCreateInfo* create_info) 
   memcpy(data, create_info->vertices, create_info->vertices_count * sizeof(Vertex));
 
   vkUnmapMemory(create_info->device_context->logical_device, context->vertex_buffer_memory);
+
+  debugmsg("vk_buffer: created buffer, vertices_count: %d", create_info->vertices_count);
   
   return true;
 }

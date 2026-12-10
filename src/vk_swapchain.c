@@ -7,7 +7,7 @@
 #include "util/log.h"
 
 static VkSurfaceFormatKHR choose_surface_format(const VkSurfaceFormatKHR* surface_formats, u32 surface_format_count);
-static VkPresentModeKHR choose_present_mode(const VkPresentModeKHR* present_modes, const VkPresentModeKHR preferred, u32 present_mode_count);
+static VkPresentModeKHR choose_present_mode(const VkPresentModeKHR* present_modes, const VkPresentModeKHR prefered, u32 present_mode_count);
 static VkExtent2D choose_extent(VkSurfaceCapabilitiesKHR surface_capabilities, const WindowContext* window_context);
 
 bool swapchain_create(SwapchainContext* swapchain_context, const SwapchainCreateInfo* create_info)  {
@@ -25,7 +25,7 @@ bool swapchain_create(SwapchainContext* swapchain_context, const SwapchainCreate
   vkGetPhysicalDeviceSurfacePresentModesKHR(create_info->device_context->physical_device, create_info->surface_context->surface, &present_mode_count, NULL);
   VkPresentModeKHR present_modes[present_mode_count];
   vkGetPhysicalDeviceSurfacePresentModesKHR(create_info->device_context->physical_device, create_info->surface_context->surface, &present_mode_count, present_modes);
-  VkPresentModeKHR present_mode = choose_present_mode(present_modes, create_info->preferred_present_mode, present_mode_count);
+  VkPresentModeKHR present_mode = choose_present_mode(present_modes, create_info->prefered_present_mode, present_mode_count);
 
   swapchain_context->extent = choose_extent(surface_capabilities, create_info->window_context);
 
@@ -97,6 +97,8 @@ bool swapchain_create(SwapchainContext* swapchain_context, const SwapchainCreate
 
   MALLOC_CHECK(swapchain_context->render_finished_semaphores = calloc(swapchain_context->image_count, sizeof(VkSemaphore)));
   for (u32 i = 0; i < swapchain_context->image_count; i++) VK_CHECK(vkCreateSemaphore(create_info->device_context->logical_device, &semaphore_create_info, NULL, &swapchain_context->render_finished_semaphores[i]));
+
+  debugmsg("vk_swapchain: created swapchain, prefered_present_mode: %d, present_mode: %d, image_count: %d", create_info->prefered_present_mode, present_mode, swapchain_context->image_count);
 
   return true;
 }

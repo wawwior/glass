@@ -1,5 +1,6 @@
 #include "app.h"
 #include "renderer.h"
+#include "util/log.h"
 #include "vk_buffer.h"
 #include "vk_commands.h"
 #include "vk_device.h"
@@ -37,7 +38,9 @@ App app_create(AppConfig* config) {
 }
 
 bool app_run(App* app) {
+  logmsg("app: starting app \"%s\"", app->config->app_name);
   if (!app_init(app)) {
+    errormsg("app: #app_init() failed, exiting...");
     app_cleanup(app);
     return false;
   };
@@ -87,7 +90,7 @@ bool app_init(App* app) {
     .device_context = &app->device_context,
     .surface_context = &app->surface_context,
     .window_context = &app->window_context,
-    .preferred_present_mode = app->config->preferred_present_mode,
+    .prefered_present_mode = app->config->prefered_present_mode,
   };
   
   if (!swapchain_create(&app->swapchain_context, &swapchain_create_info)) return false;
@@ -145,6 +148,8 @@ void app_loop(App* app) {
 
     if (result == OUTDATED) {
 
+      debugmsg("app: swapchain outdated, recreating");
+
       glfwGetFramebufferSize(app->window_context.window, &app->window_context.framebuffer_width, &app->window_context.framebuffer_height);
 
       while (!glfwWindowShouldClose(app->window_context.window) && (app->window_context.framebuffer_width == 0 || app->window_context.framebuffer_height == 0)) glfwWaitEvents();
@@ -159,7 +164,7 @@ void app_loop(App* app) {
         .device_context = &app->device_context,
         .surface_context = &app->surface_context,
         .window_context = &app->window_context,
-        .preferred_present_mode = app->config->preferred_present_mode,
+        .prefered_present_mode = app->config->prefered_present_mode,
       };
 
       swapchain_create(&app->swapchain_context, &swapchain_create_info);

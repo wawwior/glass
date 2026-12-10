@@ -11,7 +11,7 @@ int main(void) {
     .window_resizable = false,
 
     .max_frames_in_flight = 2,
-    .preferred_present_mode = VK_PRESENT_MODE_MAILBOX_KHR,
+    .prefered_present_mode = VK_PRESENT_MODE_MAILBOX_KHR,
   };
 
   App app = app_create(&config);

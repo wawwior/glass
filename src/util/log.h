@@ -21,4 +21,10 @@
   } \
 } while (0)
 
+void tracemsg(char* format, ...);
+void debugmsg(char* format, ...);
+void logmsg(char* format, ...);
+void warnmsg(char* format, ...);
+void errormsg(char* format, ...);
+
 #endif

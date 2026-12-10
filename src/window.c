@@ -1,10 +1,13 @@
 #include "window.h"
+#include "util/log.h"
 
 #include <GLFW/glfw3.h>
 
 static void framebuffer_resize_callback(GLFWwindow*, int width, int height);
 
 bool window_create(WindowContext* context, const WindowCreateInfo* create_info) {
+
+  logmsg("window: creating window \"%s\", width: %d, height: %d, resizable: %s", create_info->title, create_info->width, create_info->height, create_info->resizable ? "true" : "false");
 
   glfwInit();
 

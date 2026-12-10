@@ -34,6 +34,8 @@ bool renderer_create(RendererContext* context, const RendererCreateInfo* create_
 
   for (u32 i = 0; i < create_info->max_frames_in_flight; i++) VK_CHECK(vkCreateFence(create_info->device_context->logical_device, &fence_create_info, NULL, &context->in_flight_fences[i]));
 
+  debugmsg("vk_renderer: created renderer, max_frames_in_flight: %d", create_info->max_frames_in_flight);
+
   return true;
 }
 

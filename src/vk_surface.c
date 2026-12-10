@@ -6,6 +6,7 @@
 
 bool surface_create(SurfaceContext* surface_context, const SurfaceCreateInfo* create_info) {
   VK_CHECK(glfwCreateWindowSurface(create_info->instance_context->instance, create_info->window_context->window, NULL, &surface_context->surface));
+  debugmsg("vk_surface: created window surface");
   return true;
 }
 

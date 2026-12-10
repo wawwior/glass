@@ -12,7 +12,7 @@ typedef struct swapchain_create_info {
   const SurfaceContext* surface_context;
   const WindowContext* window_context;
 
-  const VkPresentModeKHR preferred_present_mode;
+  const VkPresentModeKHR prefered_present_mode;
 } SwapchainCreateInfo;
 
 typedef struct SwapchainContext {

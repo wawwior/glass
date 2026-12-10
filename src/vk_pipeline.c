@@ -141,6 +141,8 @@ bool pipeline_create(PipelineContext* pipeline_context, const PipelineCreateInfo
   vkDestroyShaderModule(create_info->device_context->logical_device, shader_module, NULL);
 
   free(shader.data);
+
+  debugmsg("vk_pipeline: created pipeline");
   
   return true;
 }
